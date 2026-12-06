@@ -21,8 +21,8 @@ Files: `Dockerfile`, `.dockerignore`, `requirements-deploy.txt`, `railway.json`.
   catches it, logs `[agents.llm] <ns>: LLM call failed (RuntimeError: Cache miss …)` and returns the
   **rule-based fallback** (the run never crashes; nothing is written).
 - The model name is **not** in the key; the prompt is. Prompts contain data read from Postgres (posts,
-  customers, recharges), so Railway's DB must hold **exactly** the same data as the laptop (load it from
-  the same files, §2). Any difference = new prompt = cache miss = fallback answer on stage.
+  customers, recharges), so Railway's DB must hold **exactly** the same data as the laptop (an exact copy
+  of the local DB, §2). Any difference = new prompt = cache miss = fallback answer on stage.
 - Watch the Railway logs for `Cache miss`; the smoke test can't see it remotely.
 
 ### How personas embed the question
@@ -37,8 +37,9 @@ The top-10 posts go into the prompt, so **the retrieval method changes the cache
 | وش أكثر شي يزعجك؟ | `01a4766e…` | `59f3ed72…` |
 
 Both sets are cached, so the deployed server answers all 3 from the cache today, **with the TF-IDF answers**
-(different from the laptop's). The agents/ fix in `docs/reviews/chat-C.md` §5 makes the server use
-`nlp/output/query_embeddings.json` + `posts.embedding` from Postgres and return the laptop's answers.
+(different from the laptop's). **Update (chat D):** the agents/ fix from `docs/reviews/chat-C.md` §5 is
+applied: the server uses `nlp/output/query_embeddings.json` + `posts.embedding` from Postgres and returns
+the laptop's (embeddings) answers without torch. It never loads bge-m3 with `LLM_CACHE_ONLY=true`.
 
 ### How `USE_MCP` works, and the recommendation for Railway
 `agents/toolbox.call_tool`: `USE_MCP=true` (default) starts the FastMCP servers `insights`, `plans`,
@@ -51,9 +52,11 @@ Measured: the first agents run after a start takes 14–23 s (MCP servers starti
 The 3 MCP processes add ~315 MB RAM (container total 356 MiB vs ~140 MB without).
 
 **Recommendation: `USE_MCP=true` on Railway**, because MCP is part of the architecture story and the
-fallback is automatic. After each deploy or restart, do one warm-up run, then `POST /admin/reset`.
-The reset keeps the MCP servers warm, unlike a restart, so the stage run has no 5 s pause.
-Tradeoff: +315 MB RAM and a cold-start pause if you forget the warm-up. If the Railway plan is
+fallback is automatic. **Update (chat D):** the backend now starts and initialises the MCP servers at
+startup (FastAPI lifespan, in the background; log line `[startup] MCP warm-up done in …s`), so the first
+run after a restart has no 5 s pause and no warm-up run is needed. If the warm-up fails it is logged and
+the app starts anyway.
+Tradeoff: +315 MB RAM. If the Railway plan is
 memory-tight or the pause shows up in rehearsal, set `USE_MCP=false` (same results, no MCP processes).
 
 ### Environment variables the code reads
@@ -98,36 +101,78 @@ Before deploying, check `git status --short cache nlp/output` → nothing untrac
 
 ## 1. Railway Postgres with pgvector
 1. In the Railway project: **New → Template → search "pgvector"** and deploy the Postgres + pgvector
-   template (the plain Postgres template may not ship the extension).
+   template (the plain Postgres template may not ship the extension). Use **Postgres 16 or newer**: the
+   dump comes from the local `pgvector/pgvector:pg16` container, and `pg_restore` into an older server can fail.
 2. Copy the service's **`DATABASE_PUBLIC_URL`** (host like `xxx.proxy.rlwy.net:<port>`). The laptop needs
    this one; the backend service uses the internal `DATABASE_URL` reference.
-3. From the repo root (PowerShell, `.venv` active):
+3. **The `vector` extension must exist on Railway before the restore** (the `embedding vector(1024)`
+   column and the HNSW index need it). Everything below runs through the local DB container, so its
+   `psql` / `pg_restore` (Postgres 16) are used and nothing has to be installed on the laptop:
 ```powershell
-$env:DATABASE_URL = "postgresql://postgres:<password>@<host>.proxy.rlwy.net:<port>/railway"
-python -c "import os,psycopg; c=psycopg.connect(os.environ['DATABASE_URL'], autocommit=True); c.execute('CREATE EXTENSION IF NOT EXISTS vector'); c.execute(open('backend/db/schema.sql',encoding='utf-8').read()); print('schema ok')"
+$env:RAILWAY_DB = "postgresql://postgres:<password>@<host>.proxy.rlwy.net:<port>/railway"   # DATABASE_PUBLIC_URL
+docker exec munsit-db-1 psql $env:RAILWAY_DB -c "CREATE EXTENSION IF NOT EXISTS vector"
 ```
-   If `CREATE EXTENSION` fails with "extension not available", the service isn't the pgvector image.
+   If this fails with "extension not available", the service isn't the pgvector image.
+   Do **not** run `backend/db/schema.sql` on Railway: the restore creates the schema itself, and
+   existing tables would make it fail.
 
-## 2. Load the data from the laptop
-Same PowerShell session (`$env:` wins over `.env`, because `load_dotenv` doesn't override existing vars):
+## 2. Copy the local DB to Railway (exact copy)
+Cached LLM answers only hit when the prompts are byte-identical, and the prompts are built from the DB.
+So Railway gets an **exact copy of the local DB** (posts with labels, `problem_id` and embeddings,
+problems, customers, recharges, outages), not a rebuild. Local container `munsit-db-1`, user `munsit`,
+database `munsit` (from `docker-compose.yml`). PowerShell, from the repo root:
+```powershell
+# 0. Start from the demo state: run state empty (otherwise rehearsal notifications get copied too)
+python -m infra.reset                                     # must end with RESET OK
+
+# 1. Dump the local DB inside the container (custom format)
+docker exec munsit-db-1 pg_dump -U munsit -d munsit -Fc -f /tmp/munsit.dump
+
+# 2. Restore into Railway through the same container (no owner / grants: Railway's user differs)
+docker exec munsit-db-1 pg_restore --no-owner --no-acl -d $env:RAILWAY_DB /tmp/munsit.dump
+docker exec munsit-db-1 rm /tmp/munsit.dump
+```
+Tested 2026-12-07 against a fresh `pgvector/pgvector:pg16` container (stand-in for Railway): 38 MB dump,
+restore exit 0 in ~14 s, every check below identical, HNSW index restored.
+The restore expects an **empty** database. To redo it, add `--clean --if-exists` to `pg_restore`: that
+drops and recreates the tables **on Railway** (never point it at the local URL).
+
+### Check the copy
+```powershell
+$q = "SELECT (SELECT count(*) FROM posts WHERE problem_id='p_validity_28') AS p28, (SELECT count(*) FROM problems) AS problems, (SELECT count(*) FROM posts WHERE embedding IS NOT NULL) AS embeddings, (SELECT count(*) FROM posts) AS posts, (SELECT count(*) FROM notifications) AS notifications"
+"local:   " + (docker exec munsit-db-1 psql -U munsit -d munsit -Atc $q)
+"railway: " + (docker exec munsit-db-1 psql $env:RAILWAY_DB -Atc $q)
+```
+Expected: both lines equal, `154|9|7370|7370|0` today: **p_validity_28 has 154 posts, 9 problems, the
+embedding count matches local**, notifications 0. Stronger check (the data the prompts are built from):
+```powershell
+$h = "SELECT md5((SELECT string_agg(json::text, '|' ORDER BY id) FROM problems) || (SELECT string_agg(id || coalesce(problem_id,'') || text, '|' ORDER BY id) FROM posts) || (SELECT string_agg(customer_id || segment || plan || consent_contact::text, '|' ORDER BY customer_id) FROM customers) || (SELECT count(*)::text FROM recharges))"
+"local:   " + (docker exec munsit-db-1 psql -U munsit -d munsit -Atc $h)
+"railway: " + (docker exec munsit-db-1 psql $env:RAILWAY_DB -Atc $h)
+```
+The two hashes must be equal. Then `python -m infra.reset --dry-run --yes-remote` with
+`$env:DATABASE_URL = $env:RAILWAY_DB` (154 / spike checks, run state 0), and
+`Remove-Item Env:DATABASE_URL; Remove-Item Env:RAILWAY_DB` to go back to the local DB.
+
+### Fallback: rebuild the data from files (only if the dump/restore can't be used)
+The old way. Slower, and any difference from the laptop's data changes prompts (cache misses):
 ```powershell
 $env:DATABASE_URL = "postgresql://postgres:<password>@<host>.proxy.rlwy.net:<port>/railway"
 $env:LLM_CACHE_ONLY = "true"                 # build_problems names problems through the cache only
+python -c "import os,psycopg; c=psycopg.connect(os.environ['DATABASE_URL'], autocommit=True); c.execute('CREATE EXTENSION IF NOT EXISTS vector'); c.execute(open('backend/db/schema.sql',encoding='utf-8').read()); print('schema ok')"
 
 python -m backend.db.load                    # posts, customers, recharges, outages
 python -m nlp.save_labels_db                 # LLM labels on posts
 Copy-Item nlp\output\problems.json $env:TEMP\problems.backup.json
 python -m nlp.build_problems                 # problems table + posts.problem_id (load.py/save_labels_db don't write them)
 git diff --stat nlp/output/problems.json     # must print nothing; if it changed, restore the backup
-python -m nlp.embed                          # optional (needed for the agents/ persona fix): fills posts.embedding
-                                             # from embeddings.npy; no model load when every post is already embedded
+python -m nlp.embed                          # fills posts.embedding from embeddings.npy (needed for persona retrieval)
 python -m infra.reset --dry-run --yes-remote # checks: p_validity_28 = 154 posts, level spike; run state 0
 
 Remove-Item Env:DATABASE_URL; Remove-Item Env:LLM_CACHE_ONLY   # back to the local DB
 ```
-Why the two extra steps: `nlp.save_labels_db` writes only labels. The `problems` table and
-`posts.problem_id` come only from `nlp.build_problems` (chat A §2.10), and `posts.embedding` only from
-`nlp.embed`. Without `build_problems`, `/problems` falls back to files and reset.py's 154 check fails.
+`nlp.save_labels_db` writes only labels; the `problems` table and `posts.problem_id` come only from
+`nlp.build_problems` (chat A §2.10), and `posts.embedding` only from `nlp.embed`. Run the same checks as above.
 
 ## 3. Railway backend service
 1. **New → GitHub repo** (or `railway up` from the repo root). `railway.json` selects the Dockerfile,
@@ -173,7 +218,7 @@ servers stay. Don't call it while an agents run is streaming. Reload open browse
 ## 6. Before going on stage
 - After **every** rehearsal: `POST /admin/reset` (preferred: no restart, MCP stays warm), **or**
   `python -m infra.reset --yes-remote` with the Railway `DATABASE_URL` **plus** a restart of the Railway service.
-- After a deploy/restart with `USE_MCP=true`: one warm-up run (open the problem, run agents, approve), then reset.
+- After a deploy/restart with `USE_MCP=true`: check the log for `[startup] MCP warm-up done` (no warm-up run needed any more).
 - Final check: `GET /decisions` → `[]`, `/impact/p_validity_28` `notified` 0, `/stats` `decisions_waiting` 0,
   Railway logs free of `Cache miss`.
 - Fallbacks: `USE_MCP=false` (no MCP processes); the laptop with `uvicorn backend.main:app` + local Docker DB.

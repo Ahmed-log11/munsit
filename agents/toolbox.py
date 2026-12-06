@@ -122,6 +122,33 @@ async def _call_mcp(server: str, tool: str, kwargs: dict):
     return _parse(raw)
 
 
+# One cheap call per server the demo run uses; it also makes the server process load its data.
+WARM_UP_CALLS = {
+    "insights": ("get_problem", {"problem_id": "p_validity_28"}),
+    "plans": ("get_plan_catalog", {}),
+    "customers": ("find_affected_customers", {"problem_id": "p_validity_28"}),
+}
+
+
+async def warm_up() -> dict:
+    """Start the MCP servers and open their sessions now (backend startup), so the first agents run
+    doesn't pause ~5 s. Run it on the event loop that serves requests: sessions are per loop.
+    Never raises; returns {server: "ok" | error}. A failed server is not disabled here: the first real
+    call will fail the same way and call_tool falls back to the plain functions, as before."""
+    if not use_mcp():
+        return {}
+
+    async def one(server: str, tool: str, kwargs: dict) -> str:
+        try:
+            await _call_mcp(server, tool, kwargs)
+            return "ok"
+        except Exception as exc:  # noqa: BLE001 - report, never block startup
+            return f"{type(exc).__name__}: {exc}"
+
+    results = await asyncio.gather(*(one(s, t, kw) for s, (t, kw) in WARM_UP_CALLS.items()))
+    return dict(zip(WARM_UP_CALLS, results))
+
+
 def _parse(raw):
     """MCP tool results arrive as text / content blocks: turn them back into Python values."""
     if isinstance(raw, tuple):  # (content, artifact)

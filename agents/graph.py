@@ -14,6 +14,8 @@ each node uses its rule-based fallback so the demo always runs.
 Try it:  python -m agents.try_graph
 """
 import asyncio
+import re
+import sys
 from datetime import datetime, timezone
 from typing import Annotated, TypedDict
 
@@ -321,6 +323,11 @@ def make_department(dept: str):
         out = await ask_llm(dept, system, prompt, fb)
 
         proposal = clean_proposal(dept, out, fb, state, facts)
+        if dept == "product":  # the plan's cost comes from cost_of_option, never from the LLM's guess
+            option = await use_tool(state, config, dept, "cost_of_option", f"Costing {proposal['plan_id']}",
+                                    plan_id=proposal["plan_id"],
+                                    affected_customers=state["problem"].get("silent_customers") or 0)
+            proposal["cost_per_user"] = option["cost_per_user_sar"]
         await emit(state, config, dept, "proposal", f"{proposal['action']} ({proposal['cost_per_user']} SAR/user)")
         return {"proposals": [proposal]}
 
@@ -359,9 +366,7 @@ async def finance(state: MunsitState, config: RunnableConfig) -> dict:
             option = await use_tool(state, config, "finance", "cost_of_option",
                                     f"Costing {p['plan_id']} for {affected} customers",
                                     plan_id=p["plan_id"], affected_customers=affected)
-            plan = next(c for c in catalog if c["id"] == p["plan_id"])
-            new_monthly = option["margin_per_user_sar"] * 365 / plan["validity_days"] / 12
-            p["cost_per_user"] = round(max(base_monthly - new_monthly, 0.0), 2)  # margin lost per user
+            p["cost_per_user"] = option["cost_per_user_sar"]  # margin lost per user: the tool's number
             p["finance_cost"] = True
 
     # Rules first: over budget is never ok
@@ -438,6 +443,84 @@ CARD_SYSTEM = (
     '{"title": "3-6 words", "reason": "one sentence with the key numbers"}'
 )
 
+DEPARTMENT_AR = {"network": "الشبكة", "product": "المنتجات والباقات", "digital": "القنوات الرقمية",
+                 "marketing": "التسويق", "care": "خدمة العملاء", "finance": "المالية", "coordinator": "المنسّق"}
+
+# Separate call (own cache namespace "card_ar") so the department prompts, and their cached answers, stay as they are
+CARD_AR_SYSTEM = (
+    "You translate the actions on a Saudi telecom operator's decision card into Arabic for the manager: "
+    "clear Modern Standard Arabic with a Saudi business tone, not word for word. Keep every number, "
+    "percentage, data size, price and duration exactly, in Western digits; write SAR as ريال and GB as جيجا. "
+    "One Arabic sentence per action, same order. "
+    'Reply with JSON only: {"actions_ar": ["...", "..."]}'
+)
+_LETTER = re.compile(r"[^\W\d_]")
+_ARABIC_LETTER = re.compile(r"[\u0600-\u06FF]")  # Arabic block
+
+
+def is_arabic(text: str) -> bool:
+    letters = _LETTER.findall(text or "")
+    return bool(letters) and len(_ARABIC_LETTER.findall(text)) / len(letters) > 0.5
+
+
+async def arabic_actions(actions: list[dict]) -> list[dict]:
+    """Card actions in Arabic. Non-Arabic action texts are translated in one cached call; the
+    original stays in action_en. If the translation is unusable (or a cache miss), the text stays as is."""
+    todo = [a for a in actions if not is_arabic(a["action"])]
+    if not todo:
+        return actions
+    out = await ask_llm("card_ar", CARD_AR_SYSTEM,
+                        "\n".join(f"{i}. ({a['department']}) {a['action']}" for i, a in enumerate(todo, 1)),
+                        fallback={"actions_ar": []})
+    translated = out.get("actions_ar") if isinstance(out.get("actions_ar"), list) else []
+    if len(translated) == len(todo):
+        for a, text in zip(todo, translated):
+            if isinstance(text, str) and is_arabic(text):
+                a["action_en"], a["action"] = a["action"], text.strip()
+    return actions
+
+
+# Title, reason and finance note in Arabic: one more separate call (own namespace "card_text_ar"), so the
+# card, finance and card_ar cache keys stay exactly as they are
+CARD_TEXT_AR_SYSTEM = (
+    "You translate the header of a Saudi telecom operator's decision card into Arabic for the manager: "
+    "clear Modern Standard Arabic with a Saudi business tone, not word for word. Keep every number, "
+    "percentage, sign, data size, price, customer count and duration exactly as written, in Western digits "
+    "(1,374 stays 1,374; -3.8% stays -3.8%); do not add, drop, round or compute any number. "
+    "Write SAR as ريال, GB as جيجا, MB as ميجا. Keep department names readable in Arabic. "
+    'Reply with JSON only: {"title_ar": "...", "reason_ar": "...", "finance_note_ar": "..."}'
+)
+_NUMBER = re.compile(r"\d+(?:[.,٫٬]\d+)*")
+
+
+def card_numbers(text: str) -> set[str]:
+    """Numbers in a text, normalised (Eastern digits -> Western, thousands commas dropped, sign ignored)."""
+    text = str(text or "").translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+    out = set()
+    for n in _NUMBER.findall(text):
+        n = n.replace("٫", ".").replace("٬", ",")
+        n = re.sub(r",(?=\d{3}\b)", "", n)  # 1,374 -> 1374
+        out.add(n)
+    return out
+
+
+async def arabic_card_text(card: dict) -> dict:
+    """title_ar, reason_ar, finance_note_ar for the card, in one cached call. A field is used only if it
+    is Arabic and carries exactly the same numbers as the English; otherwise it falls back to the English."""
+    fields = ("title", "reason", "finance_note")
+    en = {f: str(card.get(f) or "") for f in fields}
+    out = await ask_llm("card_text_ar", CARD_TEXT_AR_SYSTEM,
+                        "\n".join(f"{f}: {en[f]}" for f in fields), fallback={})
+    result = {}
+    for f in fields:
+        text = out.get(f"{f}_ar") if isinstance(out, dict) else None
+        ok = isinstance(text, str) and (is_arabic(text) or not en[f]) and card_numbers(text) == card_numbers(en[f])
+        if isinstance(text, str) and not ok:
+            print(f"[agents.graph] card_text_ar: {f}_ar rejected (not Arabic or numbers differ); "
+                  f"using the English", file=sys.stderr)
+        result[f"{f}_ar"] = text.strip() if ok else en[f]
+    return result
+
 
 async def decide(state: MunsitState, config: RunnableConfig) -> dict:
     problem, fin = state["problem"], state["finance"]
@@ -456,17 +539,21 @@ async def decide(state: MunsitState, config: RunnableConfig) -> dict:
     evidence = []
     for p in proposals:
         evidence += [i for i in p["evidence_post_ids"] if i not in evidence]
+    actions = await arabic_actions([
+        {"department": p["department"], "department_ar": DEPARTMENT_AR.get(p["department"], p["department"]),
+         "action": p["action"], "cost_per_user": p["cost_per_user"]} for p in proposals])
+    department = lead["department"] if lead else "care"
     card = {
         "id": f"d_{state['run_id']}", "problem_id": state["problem_id"],
-        "department": lead["department"] if lead else "care",
+        "department": department, "department_ar": DEPARTMENT_AR[department],
         "title": out.get("title") or fb["title"],
-        "actions": [{"department": p["department"], "action": p["action"], "cost_per_user": p["cost_per_user"]}
-                    for p in proposals],
+        "actions": actions,
         "affected_customers": fin["affected"], "est_kept": fin["est_kept"],
         "margin_impact_pct": fin["margin_impact_pct"],
         "reason": out.get("reason") or fb["reason"], "finance_note": fin["note"],
         "evidence_post_ids": evidence, "status": "waiting",
     }
+    card.update(await arabic_card_text(card))  # adds title_ar, reason_ar, finance_note_ar; English kept
     await emit(state, config, "coordinator", "decision_card", "Decision card ready", card=card)
     await emit(state, config, "coordinator", "waiting_approval", "Waiting for manager approval")
     return {"card": card}
@@ -521,13 +608,23 @@ async def notify(state: MunsitState, config: RunnableConfig) -> dict:
     body = (f"باقة شهر كامل {arabic_digits(plan['validity_days'])} يوم، {arabic_digits(plan['data_gb'])} جيجا "
             f"بـ {arabic_digits(plan['price_sar'])} ريال") if plan else marketing.get("message_ar", "")
     offer = {"plan_id": plan_id, "price_sar": plan.get("price_sar")} if plan else {}
+    total = affected.get("count", 0)
     result = await use_tool(state, config, "coordinator", "notify_customers",
-                            f"Sending 'طلبتوا وسوّينا' to the {affected.get('count', 0)} affected customers "
-                            "who agreed to be contacted",
+                            f"Sending 'طلبتوا وسوّينا' to the {total:,} affected customers "
+                            "(only those who agreed to be contacted receive it)",
                             customer_ids=affected.get("customer_ids", []),
                             title_ar="طلبتوا وسوّينا", body_ar=body, offer=offer)
-    await emit(state, config, "coordinator", "notified", f"Notified {result.get('notified', 0)} customers")
-    return {}
+    notified = result.get("notified", 0)  # consent applied inside notify_customers
+    message = notify_message_ar(notified, total)
+    await emit(state, config, "coordinator", "notified", message, notified=notified, affected_customers=total)
+    # Same wording on the card (resume() returns this card to the approve endpoint and /decisions)
+    return {"card": {**state["card"], "notified": notified, "notify_message_ar": message}}
+
+
+def notify_message_ar(notified: int, affected: int) -> str:
+    """Wording shared by the 'notified' trace event and the card. The backend reads the first
+    number of this message as the notified count (backend/routes/runs.py), so keep it first."""
+    return f"تم إشعار {notified:,} من {affected:,} عميل متأثر (الموافقون على التواصل)"
 
 
 # ---------- graph ----------

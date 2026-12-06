@@ -5,6 +5,8 @@ import itertools
 import os
 import subprocess
 import sys
+import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException
@@ -23,7 +25,29 @@ def _cors_origins() -> list[str]:
     return origins or DEFAULT_CORS_ORIGINS
 
 
-app = FastAPI(title="Munsit API")
+async def _warm_mcp() -> None:
+    """Start the agents' MCP servers now instead of on the first run (~5 s pause on stage).
+    Logs and carries on if anything fails: the agents then fall back to the plain Python tools."""
+    t0 = time.monotonic()
+    try:
+        from agents.toolbox import warm_up
+        result = await warm_up()
+        print(f"[startup] MCP warm-up {'done' if all(v == 'ok' for v in result.values()) else 'FAILED'} "
+              f"in {time.monotonic() - t0:.1f}s: {result}", file=sys.stderr, flush=True)
+    except Exception as exc:  # noqa: BLE001 - never break the app over a warm-up
+        print(f"[startup] MCP warm-up failed ({type(exc).__name__}: {exc}); continuing", file=sys.stderr, flush=True)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Background task on uvicorn's loop (MCP sessions are per event loop): startup doesn't wait for it
+    task = asyncio.create_task(_warm_mcp()) if os.getenv("USE_MCP", "true").lower() == "true" else None
+    yield
+    if task and not task.done():
+        task.cancel()
+
+
+app = FastAPI(title="Munsit API", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=_cors_origins(), allow_methods=["*"], allow_headers=["*"])
 
 app.include_router(problems.router)

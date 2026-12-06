@@ -4,10 +4,12 @@
   (share of the affected customers, typical plan, average data_runout_day, top areas).
   Post labels rarely state a segment (29 of 7,370 posts), so the profile never comes from posts.
 - retrieve(problem_id, question, k): WHAT they say: the problem's real posts most relevant to the
-  question. Embeddings (bge-m3) when nlp/output/embeddings.npy exists and sentence-transformers is
-  installed, else TF-IDF (pure Python, no extra packages).
+  question. Embeddings (bge-m3): the question vector from nlp/output/query_embeddings.json (demo
+  questions, no torch), else bge-m3 loaded lazily (never with LLM_CACHE_ONLY=true); post vectors from
+  posts.embedding in Postgres, else nlp/output/embeddings.npy. Otherwise TF-IDF (pure Python).
   PERSONA_RETRIEVAL=tfidf forces TF-IDF (e.g. to replay answers cached on a machine without embeddings).
 """
+import json
 import math
 import os
 import re
@@ -21,6 +23,9 @@ from common import fixtures
 ROOT = Path(__file__).resolve().parent.parent
 EMB_NPY = ROOT / "nlp" / "output" / "embeddings.npy"
 EMB_IDS = ROOT / "nlp" / "output" / "embedding_ids.csv"
+QUERY_EMB = ROOT / "nlp" / "output" / "query_embeddings.json"   # python -m nlp.precompute_query_embeddings
+_query_items: dict = {}
+_post_vecs: dict = {}   # post id -> embedding from Postgres
 
 SEGMENT_AR = {"student": "طالب", "driver": "كابتن توصيل", "visitor": "زائر", "family": "رب أسرة",
               "other": "عميل"}
@@ -116,30 +121,83 @@ def _tfidf_rank(posts: list[dict], question: str) -> list[tuple[float, dict]]:
     return [(sum(q.get(f, 0) * x for f, x in vec(d).items()), p) for d, p in zip(docs, posts)]
 
 
+def _precomputed_query(question: str):
+    """bge-m3 vector of a demo question from nlp/output/query_embeddings.json (exact match after
+    strip), or None. No torch needed."""
+    if "items" not in _query_items:
+        try:
+            _query_items["items"] = json.loads(QUERY_EMB.read_text(encoding="utf-8")).get("items", {})
+        except (OSError, ValueError):
+            _query_items["items"] = {}
+    return _query_items["items"].get(question.strip())
+
+
+def _db_vectors(ids: list[str]) -> dict:
+    """posts.embedding from Postgres (cached per post id); {} when the DB is unreachable."""
+    missing = [i for i in ids if i not in _post_vecs]
+    if missing and os.getenv("DATABASE_URL") and not data._db_state.get("down"):
+        try:
+            import psycopg
+            with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+                rows = conn.execute("SELECT id, embedding::real[] FROM posts "
+                                    "WHERE id = ANY(%s) AND embedding IS NOT NULL", (missing,)).fetchall()
+            _post_vecs.update(rows)
+        except Exception as exc:
+            _log_once("db", f"post vectors not in Postgres ({type(exc).__name__}); trying embeddings.npy")
+    return {i: _post_vecs[i] for i in ids if i in _post_vecs}
+
+
+def _npy_vectors(ids: list[str]) -> dict:
+    """Post vectors from nlp/output/embeddings.npy (laptop only; not in the deployed image)."""
+    if not (EMB_NPY.exists() and EMB_IDS.exists()):
+        return {}
+    import csv
+
+    import numpy as np
+    with open(EMB_IDS, encoding="utf-8") as f:
+        row = {r["id"]: i for i, r in enumerate(csv.DictReader(f))}
+    mat = np.load(EMB_NPY)
+    return {i: mat[row[i]] for i in ids if i in row}
+
+
+def _log_once(key: str, message: str) -> None:
+    if key not in _logged:
+        _logged.add(key)
+        print(f"[agents.persona] {message}", file=sys.stderr)
+
+
 def _embedding_rank(posts: list[dict], question: str) -> list[tuple[float, dict]] | None:
-    if os.getenv("PERSONA_RETRIEVAL", "").lower() == "tfidf" or not (EMB_NPY.exists() and EMB_IDS.exists()):
+    """Cosine ranking with bge-m3 vectors, or None (the caller then uses TF-IDF).
+    Question vector: query_embeddings.json first; bge-m3 is loaded only for a question that is not
+    there, and never with LLM_CACHE_ONLY=true (a new question can't have a cached answer anyway).
+    Post vectors: Postgres posts.embedding first, else embeddings.npy."""
+    if os.getenv("PERSONA_RETRIEVAL", "").lower() == "tfidf":
         return None
     try:
-        import csv
-
         import numpy as np
 
-        from nlp.embed import embed
-        with open(EMB_IDS, encoding="utf-8") as f:
-            row = {r["id"]: i for i, r in enumerate(csv.DictReader(f))}
-        mat = np.load(EMB_NPY)
-        q = np.asarray(embed([question])[0], dtype=np.float32)
+        ids = [p["id"] for p in posts]
+        vecs = _db_vectors(ids) or _npy_vectors(ids)
+        if not vecs:
+            return None
+        q = _precomputed_query(question)
+        if q is None:
+            if os.getenv("LLM_CACHE_ONLY", "false").lower() == "true":
+                _log_once("cache_only", "question not in query_embeddings.json and LLM_CACHE_ONLY=true: "
+                                        "not loading bge-m3")
+                return None
+            from nlp.embed import embed  # lazy: loads torch + bge-m3 on first use only
+            q = embed([question])[0]
+        q = np.asarray(q, dtype=np.float32)
         q /= np.linalg.norm(q) or 1.0
         ranked = []
         for p in posts:
-            if p["id"] in row:
-                v = mat[row[p["id"]]]
+            if p["id"] in vecs:
+                v = np.asarray(vecs[p["id"]], dtype=np.float32)
                 ranked.append((float(v @ q / (np.linalg.norm(v) or 1.0)), p))
         return ranked or None
     except Exception as exc:
-        if "emb" not in _logged:
-            _logged.add("emb")
-            print(f"[agents.persona] embeddings unavailable ({type(exc).__name__}); using TF-IDF", file=sys.stderr)
+        _log_once("emb", f"embeddings unavailable ({type(exc).__name__}); using TF-IDF")
         return None
 
 

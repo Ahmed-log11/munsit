@@ -84,10 +84,24 @@ def get_plan_catalog() -> list[dict]:
     return fixtures.plan_catalog()
 
 
+def _monthly_margin(plan: dict) -> float:
+    """Margin per user normalised to a month (a 28-day plan renews 13 times a year)."""
+    return (plan["price_sar"] - plan["cost_sar"]) * 365 / plan["validity_days"] / 12
+
+
 def cost_of_option(plan_id: str, affected_customers: int) -> dict:
-    plan = next(p for p in fixtures.plan_catalog() if p["id"] == plan_id)
+    """What moving the affected customers to plan_id costs.
+    cost_per_user_sar: margin lost per customer per month versus the baseline (the cheapest
+    <30-day plan, what they are on today); 0 when the new plan earns as much or more.
+    This is the ONE source of the product action's cost: the product agent, finance and the
+    decision card all use it."""
+    catalog = fixtures.plan_catalog()
+    plan = next(p for p in catalog if p["id"] == plan_id)
+    base = min((p for p in catalog if p["validity_days"] < 30), key=lambda p: p["price_sar"], default=catalog[0])
     margin = plan["price_sar"] - plan["cost_sar"]
-    return {"plan_id": plan_id, "margin_per_user_sar": margin, "total_margin_sar": margin * affected_customers}
+    return {"plan_id": plan_id, "margin_per_user_sar": margin, "total_margin_sar": margin * affected_customers,
+            "baseline_plan_id": base["id"],
+            "cost_per_user_sar": round(max(_monthly_margin(base) - _monthly_margin(plan), 0.0), 2)}
 
 
 def find_affected_customers(problem_id: str, segment: str | None = None) -> dict:

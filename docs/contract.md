@@ -2,6 +2,17 @@
 
 Change this file only by agreement. Frontend, backend, NLP and agents all build against it.
 
+## Changelog 2026-12-07 (additive only: nothing removed or renamed)
+- **Every dashboard response** (`/problems*`, `/stats`, `/impact`) has the header `X-Data-Source: postgres|files`.
+- `GET /problems`: + `level`. `GET /problems/{id}`: + `example_posts`. `GET /problems/{id}/posts`: default `limit` 20, max 100.
+- `GET /stats`: `switch_pct` is now the **overall** % of relevant posts with switch intent (3.8%), no longer the demo
+  problem's 3.9%; + `posts_total`, `posts_by_source`, `posts_total_by_source`.
+- `GET /impact/{id}`: + `after_simulated`, `approved_on` (Asia/Riyadh date), `after_starts`; `notified` = distinct customers.
+- Decision card: + `title_ar`, `reason_ar`, `finance_note_ar`, `department_ar`, `notified`, `notify_message_ar`;
+  `actions[]` + `department_ar`, `action_en` (`action` is now Arabic). English fields unchanged.
+- TraceEvent `notified`: + `notified`, `affected_customers`; message is Arabic.
+- `cost_of_option` returns + `cost_per_user_sar`, `baseline_plan_id`. `notifications.payload` may carry `problem_id`.
+
 ## Changelog
 - 2026-12-06: added `is_relevant` and `operator` to labeled posts; `x_api` source; functions
   `classify`, `embed`, `build_problems`, `ask_munsit`, `briefing`; endpoints `POST /ask`,
@@ -110,6 +121,15 @@ TraceEvent:
 ```
 type: start, routed, tool_call, proposal, critique, revise, decision_card, waiting_approval, approved, rejected, notified
 
+Extra fields on some events (added 2026-12-07):
+| event type | field | type | notes |
+| --- | --- | --- | --- |
+| decision_card | card | object | the decision card below |
+| notified | notified | int | customers actually notified (consent applied), e.g. 1182 |
+| notified | affected_customers | int | all affected customers, e.g. 1374 |
+
+The `notified` message is Arabic: `"تم إشعار 1,182 من 1,374 عميل متأثر (الموافقون على التواصل)"`. Its first number is the notified count (the backend reads it).
+
 Decision card:
 ```json
 {
@@ -122,8 +142,27 @@ Decision card:
 }
 ```
 
+Card fields added 2026-12-07 (the English fields above are unchanged):
+| field | type | notes |
+| --- | --- | --- |
+| department_ar | string | Arabic label of `department` (e.g. "المنتجات والباقات"); `department` stays the English id used by `GET /decisions?department=` |
+| title_ar | string | Arabic `title`; same numbers as the English. Falls back to the English text if the translation is missing or its numbers differ |
+| reason_ar | string | Arabic `reason`; same rule |
+| finance_note_ar | string | Arabic `finance_note`; same rule |
+| actions[].department_ar | string | Arabic label of the action's department |
+| actions[].action | string | **now Arabic** (translated with every number kept); the original is in `action_en` |
+| actions[].action_en | string, optional | the English original; absent when the agent already wrote the action in Arabic (marketing) |
+| notified | int | after approval only: customers notified (consent applied) |
+| notify_message_ar | string | after approval only: same text as the `notified` trace event |
+
 Tools (pure functions in agents/tools/, wrapped by MCP servers in mcp_servers/):
 get_problem, get_evidence, get_outages, get_plan_catalog, cost_of_option, find_affected_customers, notify_customers
+
+`cost_of_option(plan_id, affected_customers)` also returns (added 2026-12-07):
+| field | type | notes |
+| --- | --- | --- |
+| cost_per_user_sar | float | margin lost per customer per month vs the baseline plan, never below 0; the one number the product agent, finance and the card use |
+| baseline_plan_id | string | the cheapest plan under 30 days (what affected customers are on today) |
 
 MCP servers: insights (get_problem, get_evidence), network (get_outages), plans (get_plan_catalog, cost_of_option), customers (find_affected_customers, notify_customers). `USE_MCP=false` → agents call the functions directly.
 
@@ -147,6 +186,25 @@ MCP servers: insights (get_problem, get_evidence), network (get_outages), plans 
 | WS | /customer/{customer_id}/notifications | {"title_ar","body_ar","offer"} |
 | POST | /slack/actions | Slack button payload → calls resume() |
 
+Every dashboard response (`/problems`, `/problems/{id}`, `/problems/{id}/posts`, `/stats`, `/impact/{id}`, 404s too)
+carries the header `X-Data-Source: postgres|files` (`files` = Postgres unreachable, served from `nlp/output/`).
+
+Response fields added 2026-12-07:
+| endpoint | field | type | notes |
+| --- | --- | --- | --- |
+| GET /problems | level | string | `normal`, `rising` or `spike` (as in problems.json) |
+| GET /problems/{id} | example_posts | list[object] | `[{id, source, operator, text, rating, date, root_causes, switch_intent}]` in `example_post_ids` order; 404 if the id is unknown |
+| GET /problems/{id}/posts | limit | query int | default 20, max 100, `< 1` → 422; posts with `posts.problem_id = id`, newest first; 404 if unknown |
+| GET /stats | switch_pct | float | **meaning changed**: % of all relevant posts with switch intent (3.8), not the demo problem's 3.9 |
+| GET /stats | posts_total | int | all labeled posts collected (7,370); `posts` stays the relevant count (4,386) |
+| GET /stats | posts_by_source | dict[str, int] | relevant posts per source; sums to `posts` |
+| GET /stats | posts_total_by_source | dict[str, int] | all labeled posts per source; sums to `posts_total` |
+| GET /stats | decisions_waiting | int | waiting cards in the `decisions` table ∪ in-memory cards, no double count |
+| GET /impact/{id} | notified | int | distinct customers notified for the problem |
+| GET /impact/{id} | after_simulated | bool | always `true`: `after` is a simulated 14-day projection |
+| GET /impact/{id} | approved_on | ISO date or null | Asia/Riyadh date of the latest notification; null if not approved yet |
+| GET /impact/{id} | after_starts | ISO date | first date of `after` (day after `approved_on`, else day after the last `before` date) |
+
 ## 4. Database (Postgres + pgvector)
 posts(id, source, operator, text, rating, date, area, is_relevant bool, root_causes text[], switch_intent bool, sentiment, segment, problem_id, embedding vector(1024))
 problems(id, json jsonb)
@@ -155,3 +213,7 @@ trace_events(run_id, ts, agent, type, tool, message)
 decisions(id, json jsonb, status)
 customers, recharges, outages (as the CSVs)
 notifications(id, customer_id, payload jsonb, sent_at)
+
+- `notifications.payload` (added 2026-12-07): `{title_ar, body_ar, offer}` plus optional `problem_id` (string).
+  `/impact` counts rows with `problem_id` for that problem and rows without it for `p_validity_28`.
+  `notify_customers` does not write `problem_id` yet (proposed in chat A §5b).

@@ -20,7 +20,7 @@ import math
 import os
 import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -40,6 +40,7 @@ LABELED_CSV = OUTPUT / "labeled_posts.csv"
 NOTIFICATIONS_JSONL = OUTPUT / "notifications.jsonl"
 
 DEMO_PROBLEM = "p_validity_28"
+RIYADH = "Asia/Riyadh"   # user-facing dates (approved_on) are Riyadh dates
 # Same order nlp/build_problems.py uses to give each post ONE problem_id (posts.problem_id).
 PRIMARY_ORDER = ["validity_plan", "coverage", "speed", "billing", "sim_esim", "pricing",
                  "app", "customer_service", "other"]
@@ -359,22 +360,38 @@ def get_stats(extra_waiting_ids: set[str] | None = None) -> dict:
 
 # ---------------------------------------------------------------- impact
 
+def _riyadh_date(ts: str) -> str:
+    """ISO date in Asia/Riyadh of an ISO timestamp (files mode). Naive timestamps are taken as UTC."""
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo(RIYADH)
+    except Exception:  # no tz database (e.g. a slim image without tzdata): Riyadh is UTC+3, no DST
+        tz = timezone(timedelta(hours=3))
+    try:
+        dt = datetime.fromisoformat(ts)
+    except ValueError:
+        return ts[:10]
+    return (dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).astimezone(tz).date().isoformat()
+
+
 def _notifications(problem_id: str) -> tuple[int, str | None]:
-    """(distinct customers notified, ISO date of the latest notification) for a problem.
+    """(distinct customers notified, Asia/Riyadh date of the latest notification) for a problem.
+    The date is the Riyadh date, not the UTC one, so an approval after midnight local time shows today.
     Legacy rows without payload.problem_id are counted for the demo problem p_validity_28:
     agents/tools.notify_customers does not write problem_id yet (see docs/reviews/chat-A.md)."""
     def db():
-        r = _query("SELECT count(DISTINCT customer_id) AS n, max(sent_at) AS last FROM notifications "
+        r = _query("SELECT count(DISTINCT customer_id) AS n, (max(sent_at) AT TIME ZONE %(tz)s)::date::text AS last FROM notifications "
                    "WHERE payload->>'problem_id' = %(p)s "
                    "   OR (payload->>'problem_id' IS NULL AND %(p)s = %(demo)s)",
-                   {"p": problem_id, "demo": DEMO_PROBLEM})[0]
+                   {"p": problem_id, "demo": DEMO_PROBLEM, "tz": RIYADH})[0]
         return r["n"] or 0, (r["last"] or None)
 
     def files():
         rows = [n for n in _file_notifications()
                 if (n.get("payload") or {}).get("problem_id", DEMO_PROBLEM if problem_id == DEMO_PROBLEM else None)
                 == problem_id]
-        return len({n.get("customer_id") for n in rows}), max((n.get("sent_at") or "" for n in rows), default=None)
+        last = max((n.get("sent_at") or "" for n in rows), default=None)
+        return len({n.get("customer_id") for n in rows}), (_riyadh_date(last) if last else None)
     n, last = _with_fallback(db, files)
     return n, (last[:10] if last else None)
 
