@@ -24,6 +24,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
 from agents.llm import llm_json
+from common import fixtures
 from agents.toolbox import call_tool
 
 DEPARTMENTS = ["network", "product", "digital", "marketing", "care"]
@@ -43,6 +44,7 @@ ROUTES = {
 
 # Finance rules (assumptions, stated in the finance note)
 MAX_COST_PER_USER = 3.0   # SAR per affected customer per month, per action
+MAX_MARGIN_IMPACT_PCT = 5.0  # the whole package may cost at most 5% of the monthly margin per user
 MAX_REVISE_ROUNDS = 2
 KEEP_RATE = 0.35          # share of customers who mention switching that the fix keeps
 
@@ -100,16 +102,26 @@ async def ask_llm(namespace: str, system: str, prompt: str, fallback: dict) -> d
 
 def problem_brief(problem: dict, evidence: list[dict]) -> str:
     """Compact text description of a problem for prompts."""
-    subs = "; ".join(f"{s['name_en']} ({s['post_count']})" for s in problem.get("sub_causes", []))
-    segs = ", ".join(f"{k} {round(v * 100)}%" for k, v in problem.get("segments", {}).items())
-    posts = "\n".join(f"[{p['id']}] {p['text']}" for p in evidence)
-    return (f"Problem: {problem.get('name_en')} / {problem.get('name_ar')}\n"
-            f"Root cause: {problem.get('root_cause')}\n"
-            f"Posts: {problem.get('post_count')}, trend {problem.get('trend_pct')}%, "
-            f"switch intent {problem.get('switch_intent_pct')}%, spike: {problem.get('spike')}\n"
-            f"Sub-causes: {subs}\nSegments: {segs}\n"
-            f"Silent customers (affected, never complained): {problem.get('silent_customers')}\n"
-            f"Customer posts (Saudi dialect):\n{posts}")
+    lines = [f"Problem: {problem.get('name_en')} / {problem.get('name_ar')}",
+             f"Root cause: {problem.get('root_cause')}"]
+    stats = [f"{problem.get('post_count')} customer posts"]
+    if problem.get("trend_pct") is not None:
+        stats.append(f"trend {problem['trend_pct']:+}% week over week")
+    if problem.get("switch_intent_pct") is not None:
+        stats.append(f"{problem['switch_intent_pct']}% of them say they will switch operator")
+    if problem.get("spike"):
+        stats.append("spike detected")
+    lines.append("Volume: " + ", ".join(stats))
+    if problem.get("sub_causes"):
+        lines.append("Sub-causes: " + "; ".join(f"{s['name_en']} ({s['post_count']})" for s in problem["sub_causes"]))
+    if problem.get("segments"):
+        lines.append("Affected customers by segment: "
+                     + ", ".join(f"{k} {round(v * 100)}%" for k, v in problem["segments"].items()))
+    if problem.get("silent_customers"):
+        lines.append(f"Silent customers (affected, never complained): {problem['silent_customers']}")
+    lines.append("Customer posts (Saudi dialect):")
+    lines += [f"[{p['id']}] {p['text']}" for p in evidence]
+    return "\n".join(lines)
 
 
 def top_segment(problem: dict) -> str | None:
@@ -159,23 +171,47 @@ def to_departments(state: MunsitState) -> list[str]:
 # ---------- department agents ----------
 
 DEPT_SYSTEM = (
-    "You are the {dept} department agent of a Saudi telecom operator. Focus: {focus}. "
-    "Propose ONE concrete action your department takes to fix the customer problem. "
-    "cost_per_user = your estimate in SAR per affected customer per month (finance checks it; "
-    "the budget is {budget} SAR per action). Cite only post IDs that appear in the posts. "
+    "You are the {dept} department agent of a Saudi telecom operator. Your job: {focus}. "
+    "Other departments work on the same problem in parallel, so stay inside your job and do not "
+    "propose what belongs to another department ({others}). "
+    "Propose ONE concrete action your department takes to fix the customer problem, grounded in "
+    "the customer posts and numbers given. "
+    "cost_per_user = SAR per affected customer per month; price it honestly with these unit costs: "
+    "{unit_costs}. Finance checks it against a budget of {budget} SAR per action. "
+    "Cite only post IDs that appear in the posts. "
     "Reply with JSON only: {schema}"
 )
-BASE_SCHEMA = ('{{"title": "3-6 words", "action": "one sentence", "cost_per_user": 0.0, '
-               '"reason": "one sentence", "evidence_post_ids": ["..."]{extra}}}')
+BASE_SCHEMA = ('{{"title": "3-6 words", "action": "one sentence, max 30 words", "cost_per_user": 0.0, '
+               '"reason": "one sentence citing the posts or numbers", "evidence_post_ids": ["..."]{extra}}}')
+JOBS = {
+    "network": "the network: coverage, outages and speed (use the outages list)",
+    "product": "the plan itself: bundles, validity and price (choose a plan from the catalog)",
+    "digital": "the app and website: usage counters, expiry reminders, renewal and payment flows",
+    "marketing": "telling affected customers that we listened and fixed it",
+    "care": "proactive care for the affected customers who keep running out early",
+}
 
 FOCUS = {
-    "network": "coverage, outages and speed; use the outages list",
-    "product": "plans, bundles, pricing and validity; choose a plan from the catalog",
-    "digital": "the app and website: usage counters, reminders, payments, eSIM",
-    "marketing": "messaging and campaigns; write the customer message in Saudi Arabic, "
-                 "starting with 'طلبتوا وسوّينا'",
-    "care": "customer service and proactive contact, especially silent customers who never complained",
+    "network": JOBS["network"],
+    "product": JOBS["product"] + ". Pick the plan that fixes what the posts complain about",
+    "digital": JOBS["digital"] + ". Reminders and counters are yours, not marketing's or care's",
+    "marketing": JOBS["marketing"] + ". Propose the announcement campaign (who first, which "
+                 "channel) and write message_ar: the SMS/push text in natural Saudi Arabic, 1-2 short "
+                 "sentences, starting with 'طلبتوا وسوّينا', announcing the full-month fix the posts ask for. "
+                 "Do not propose reminders or alerts (digital owns those)",
+    "care": JOBS["care"] + ". Propose the retention gesture you believe will actually keep them "
+            "(for example compensation data or a free renewal), sized to what they lost, and price it "
+            "with the unit costs. Do not propose reminders or announcements (digital and marketing own those)",
 }
+
+
+def unit_costs() -> str:
+    """Cost facts for pricing proposals: data from the plan catalog, messaging assumptions."""
+    catalog = fixtures.plan_catalog()
+    per_gb = min(p["cost_sar"] / p["data_gb"] for p in catalog)
+    return (f"1GB of data costs the operator {per_gb:.2f} SAR (cheapest plan in the catalog); "
+            "one SMS or push message 0.05 SAR; one agent phone call 3 SAR; "
+            "an app change about 0.1-0.3 SAR per user per month once built")
 EXTRA_FIELDS = {"product": ', "plan_id": "..."', "marketing": ', "message_ar": "..."'}
 
 
@@ -231,7 +267,7 @@ def fallback_proposal(dept: str, state: MunsitState, facts: dict, revising: bool
                 "reason": f"{seg.capitalize()}s are the largest affected segment",
                 "message_ar": "طلبتوا وسوّينا: باقة شهر كامل بدل ٢٨ يوم"}
     # care: first idea is generous; finance pushes back; the revision is cheap
-    silent = problem.get("silent_customers", 0)
+    silent = problem.get("silent_customers") or facts.get("affected", 0)
     if not revising:
         return {"title": "Gift data to silent customers", "cost_per_user": 4.0, "evidence_post_ids": ev[:2],
                 "action": f"Gift 2GB to the {silent} silent customers whose data runs out early",
@@ -273,7 +309,9 @@ def make_department(dept: str):
 
         facts = await gather(dept, state, config)
         fb = fallback_proposal(dept, state, facts, revising=bool(critique))
-        system = DEPT_SYSTEM.format(dept=dept, focus=FOCUS[dept], budget=MAX_COST_PER_USER,
+        others = "; ".join(f"{d}: {JOBS[d]}" for d in DEPARTMENTS if d != dept)
+        system = DEPT_SYSTEM.format(dept=dept, focus=FOCUS[dept], budget=MAX_COST_PER_USER, others=others,
+                                    unit_costs=unit_costs(),
                                     schema=BASE_SCHEMA.format(extra=EXTRA_FIELDS.get(dept, "")))
         prompt = problem_brief(state["problem"], state["evidence"])
         prompt += "\n\nWhat your tools returned:\n" + str(facts)
@@ -294,7 +332,8 @@ def make_department(dept: str):
 
 FINANCE_SYSTEM = (
     "You are the finance critic of a Saudi telecom operator. Review the department proposals "
-    "against the numbers given. Budget: {budget} SAR per affected customer per month per action. "
+    "against the numbers given. Budget: {budget} SAR per affected customer per month per action, and "
+    "the whole package may cost at most {max_margin}% of the monthly margin per user. "
     "Reject a proposal only for a clear financial reason. "
     'Reply with JSON only: {{"verdicts": [{{"department": "...", "ok": true, "critique": "one sentence"}}], '
     '"note": "one or two sentences for the manager"}}'
@@ -334,7 +373,8 @@ async def finance(state: MunsitState, config: RunnableConfig) -> dict:
     numbers = (f"Affected customers: {affected}. Baseline monthly margin per user: {base_monthly:.2f} SAR "
                f"({base['name']}). Proposals:\n" + "\n".join(
                    f"- {p['department']}: {p['action']} ({p['cost_per_user']} SAR/user/month)" for p in proposals))
-    out = await ask_llm("finance", FINANCE_SYSTEM.format(budget=MAX_COST_PER_USER), numbers,
+    out = await ask_llm("finance", FINANCE_SYSTEM.format(budget=MAX_COST_PER_USER,
+                                                         max_margin=MAX_MARGIN_IMPACT_PCT), numbers,
                         fallback={"verdicts": [{"department": d, "ok": d not in over, "critique": c}
                                                for d, c in rule_verdicts.items()], "note": ""})
     llm_verdicts = {v.get("department"): v for v in out.get("verdicts", []) if isinstance(v, dict)}
@@ -344,6 +384,19 @@ async def finance(state: MunsitState, config: RunnableConfig) -> dict:
         v = llm_verdicts.get(d, {})
         if d in over or v.get("ok") is False:
             rejected[d] = rule_verdicts[d] if d in over else (v.get("critique") or "Not worth the cost")
+
+    # Package rule: if everything still in costs more than MAX_MARGIN_IMPACT_PCT of the monthly margin,
+    # send back the most expensive action (product's plan change is the fix itself, so never product)
+    in_play = [p for p in proposals if p["department"] not in rejected]
+    package = sum(p["cost_per_user"] for p in in_play)
+    package_pct = package / base_monthly * 100 if base_monthly else 0.0
+    others = [p for p in in_play if p["department"] != "product"]
+    if package_pct > MAX_MARGIN_IMPACT_PCT and others:
+        worst = max(others, key=lambda p: p["cost_per_user"])
+        rejected[worst["department"]] = (
+            f"the package costs {package:.2f} SAR/user/month ({-package_pct:.1f}% margin), over the "
+            f"-{MAX_MARGIN_IMPACT_PCT:g}% limit, and this action is the biggest part at "
+            f"{worst['cost_per_user']} SAR/user; find a cheaper way to keep these customers")
 
     rnd = state.get("round", 0)
     if rejected and rnd < MAX_REVISE_ROUNDS:
@@ -469,7 +522,8 @@ async def notify(state: MunsitState, config: RunnableConfig) -> dict:
             f"بـ {arabic_digits(plan['price_sar'])} ريال") if plan else marketing.get("message_ar", "")
     offer = {"plan_id": plan_id, "price_sar": plan.get("price_sar")} if plan else {}
     result = await use_tool(state, config, "coordinator", "notify_customers",
-                            f"Sending 'طلبتوا وسوّينا' to {affected.get('count', 0)} affected customers",
+                            f"Sending 'طلبتوا وسوّينا' to the {affected.get('count', 0)} affected customers "
+                            "who agreed to be contacted",
                             customer_ids=affected.get("customer_ids", []),
                             title_ar="طلبتوا وسوّينا", body_ar=body, offer=offer)
     await emit(state, config, "coordinator", "notified", f"Notified {result.get('notified', 0)} customers")

@@ -34,7 +34,7 @@ def _chat_model():
     key = os.getenv("LLM_API_KEY")
     if model.startswith("claude"):
         from langchain_anthropic import ChatAnthropic
-        return ChatAnthropic(model=model, api_key=key, max_tokens=1024)
+        return ChatAnthropic(model=model, api_key=key, max_tokens=2048)
     if model.startswith("gemini"):
         from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(model=model, google_api_key=key, temperature=0)
@@ -44,10 +44,11 @@ def _chat_model():
 
 
 def _parse_json(text: str) -> dict:
-    match = re.search(r"\{.*\}", text, re.S)
+    match = re.search(r"\{", text)
     if not match:
         raise ValueError(f"LLM did not return JSON: {text[:200]}")
-    return json.loads(match.group(0))
+    value, _ = json.JSONDecoder().raw_decode(text[match.start():])  # ignores ``` fences / text after
+    return value
 
 
 def _call(system: str, prompt: str) -> dict:
