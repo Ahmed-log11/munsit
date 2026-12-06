@@ -7,6 +7,7 @@
   anything else -> langchain-openai (LLM_BASE_URL optional, for OpenAI-compatible APIs).
 - No LLM_API_KEY -> returns `fallback` (rule-based answer) and does NOT write it to the cache,
   so a later run with a key still calls the real model.
+- Any LLM failure (non-JSON reply, network, timeout) -> logs one line and returns `fallback`.
 """
 import json
 import os
@@ -69,3 +70,7 @@ def llm_json(namespace: str, system: str, prompt: str, fallback: dict) -> dict:
             print("[agents.llm] LLM_API_KEY not set: using rule-based fallbacks", file=sys.stderr)
             _warned = True
         return fallback
+    except Exception as exc:  # bad JSON, network, timeout, rate limit: never crash the run on stage
+        print(f"[agents.llm] {namespace}: LLM call failed ({type(exc).__name__}: {str(exc)[:120]}); "
+              f"using the rule-based fallback", file=sys.stderr)
+        return fallback  # not cached: cached() only stores successful results

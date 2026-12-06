@@ -5,11 +5,11 @@ from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
 from agents import resume, run_agents
-from agents.run import new_run_id
+from agents.run import new_run_id, resume_events
 
 router = APIRouter()
 
-RUNS: dict[str, dict] = {}          # run_id -> {"problem_id", "events": [...], "done": bool}
+RUNS: dict[str, dict] = {}          # run_id -> {"problem_id", "events": [...], "done": bool, "closed": bool}
 CARDS_BY_ID: dict[str, dict] = {}   # decision id -> card (TODO(Platform): decisions table)
 
 
@@ -26,7 +26,7 @@ async def _drive(run_id: str, problem_id: str):
 @router.post("/problems/{problem_id}/run")
 async def start_run(problem_id: str):
     run_id = new_run_id()
-    RUNS[run_id] = {"problem_id": problem_id, "events": [], "done": False}
+    RUNS[run_id] = {"problem_id": problem_id, "events": [], "done": False, "closed": False}
     asyncio.create_task(_drive(run_id, problem_id))
     return {"run_id": run_id}
 
@@ -37,14 +37,17 @@ async def trace(ws: WebSocket, run_id: str):
     if run_id not in RUNS:
         await ws.close(code=4404)
         return
+    # Stays open after waiting_approval: the manager's decision (approved / notified / rejected)
+    # streams on the same socket. Closes once the decision is fully streamed.
     sent = 0
     try:
         while True:
             run = RUNS[run_id]
-            for event in run["events"][sent:]:
+            events = run["events"] + resume_events(run_id)
+            for event in events[sent:]:
                 await ws.send_json(event)
-            sent = len(run["events"])
-            if run["done"] and sent == len(run["events"]):
+            sent = len(events)
+            if run["closed"] and sent == len(run["events"]) + len(resume_events(run_id)):
                 break
             await asyncio.sleep(0.2)
     except WebSocketDisconnect:
@@ -68,9 +71,13 @@ async def approve(decision_id: str, body: Approval):
     card = CARDS_BY_ID.get(decision_id)
     if not card:
         raise HTTPException(404, "decision not found")
+    already_decided = card["status"] != "waiting"
     updated = await resume(card["run_id"], body.decision, body.note)
     CARDS_BY_ID[decision_id].update(updated)
-    if body.decision == "approve":
+    RUNS.get(card["run_id"], {})["closed"] = True
+    # The agents' notify_customers tool may run inside an MCP server process, which cannot reach
+    # this process's WebSockets, so the backend delivers the push to the phone view.
+    if updated["status"] == "approved" and not already_decided:
         from backend.routes.live import notify_demo_customer
-        await notify_demo_customer(card["problem_id"])
+        await notify_demo_customer(card["problem_id"], updated.get("affected_customers", 0))
     return CARDS_BY_ID[decision_id]

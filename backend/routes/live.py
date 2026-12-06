@@ -29,9 +29,9 @@ async def push_notification(customer_id: str, payload: dict):
             PHONES[customer_id].discard(ws)
 
 
-async def notify_demo_customer(problem_id: str):
-    # TODO(Platform): notify_customers tool writes the notifications table for every affected customer
-    NOTIFIED[problem_id] += 2620
+async def notify_demo_customer(problem_id: str, affected: int):
+    # TODO(Platform): read the offer from the approved card / notifications table instead of this fixed text
+    NOTIFIED[problem_id] += affected
     await push_notification(DEMO_CUSTOMER, {
         "title_ar": "طلبتوا وسوّينا",
         "body_ar": "باقة شهر كامل ٣٠ يوم، ١٥ جيجا بـ ٧٥ ريال",

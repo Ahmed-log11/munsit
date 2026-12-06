@@ -7,11 +7,18 @@ psycopg[binary]
 # Data collection
 google-play-scraper
 requests
+python-dotenv
 
-# AI (install when you start that part)
-# langgraph
-# langchain-mcp-adapters
-# mcp
+# Agents
+langgraph
+langchain-mcp-adapters
+mcp
+# LLM provider: uncomment the one matching LLM_MODEL in .env
+# langchain-anthropic
+# langchain-openai
+# langchain-google-genai
+
+# NLP (install when you start that part)
 # sentence-transformers
 # bertopic
 # transformers
