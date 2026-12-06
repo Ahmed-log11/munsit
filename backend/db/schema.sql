@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS posts (
   rating        INT,
   date          DATE,
   area          TEXT,
+  query_type    TEXT,          -- X only: topic, brand, mentions
+  video_title   TEXT,          -- YouTube only
   is_relevant   BOOLEAN,
   root_causes   TEXT[],
   switch_intent BOOLEAN,
