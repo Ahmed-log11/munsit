@@ -14,7 +14,7 @@ langgraph
 langchain-mcp-adapters
 mcp
 # LLM provider: uncomment the one matching LLM_MODEL in .env
-# langchain-anthropic
+langchain-anthropic
 # langchain-openai
 # langchain-google-genai
 

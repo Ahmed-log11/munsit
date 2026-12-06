@@ -10,7 +10,11 @@ frontend/dist/
 # Data that can be re-collected (fixtures stay in git)
 data/raw/
 data/*.csv
-nlp/output/
+nlp/output/*
+!nlp/output/problems.json
+!nlp/output/labeled_posts.csv
+!nlp/output/embeddings.npy
+!nlp/output/embedding_ids.csv
 nlp/models/
 
 # LLM cache: commit it before the demo if you want it on every laptop

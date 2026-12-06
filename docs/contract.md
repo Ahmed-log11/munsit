@@ -8,6 +8,7 @@ Change this file only by agreement. Frontend, backend, NLP and agents all build 
   `GET /briefing`, `WS /feed`, `POST /slack/actions`.
 - 2026-12-06: `data/posts.csv` (all sources merged) with `query_type` and `video_title`;
   customer ids `c_0001`; meaning of `recharges.date`; outage time format; "affected" definition.
+- 2026-12-06: problems: `level`, nullable `trend_pct` / `silent_customers`, richer `sub_causes`, ids `p_<root_cause>`.
 
 ## 1. Data files (data/ and nlp/ outputs)
 
@@ -39,7 +40,7 @@ posts fields plus:
 | switch_intent | bool | |
 | sentiment | string | negative, neutral, positive |
 | segment | string or null | student, driver, visitor, family, other |
-| problem_id | string | cluster it belongs to |
+| problem_id | string | problem id (`p_validity_28` / `p_<root_cause>`); written to `posts.problem_id` in Postgres, not to this CSV |
 
 Label set (root_causes): coverage, speed, pricing, validity_plan, app, customer_service, billing, sim_esim, other
 
@@ -59,17 +60,31 @@ Affected by `p_validity_28`: on a 28-day plan AND `data_runout_day <= 23` in at 
   "name_ar": "صلاحية الباقة ٢٨ يوم",
   "name_en": "28-day validity / data expires early",
   "root_cause": "validity_plan",
-  "post_count": 2140,
-  "trend_pct": 24.0,
-  "switch_intent_pct": 31.0,
-  "spike": false,
+  "post_count": 154,
+  "trend_pct": null,
+  "switch_intent_pct": 3.9,
+  "spike": true,
+  "level": "spike",
   "daily_counts": [{"date": "2026-11-01", "count": 52}],
-  "sub_causes": [{"name_en": "28 days, not a month", "name_ar": "...", "post_count": 1020}],
-  "segments": {"student": 0.42, "driver": 0.21, "visitor": 0.11},
+  "sub_causes": [{"cluster_id": "validity_plan_1", "name_en": "28 days, not a month", "name_ar": "...",
+                  "post_count": 54, "level": "spike", "trend_pct": null, "switch_intent_pct": 3.7,
+                  "example_post_ids": ["x_..."]}],
+  "segments": {"student": 0.53, "driver": 0.29, "visitor": 0.12, "family": 0.03, "other": 0.03},
   "example_post_ids": ["gp_12345", "x_88"],
-  "silent_customers": 480
+  "silent_customers": 1374
 }]
 ```
+- One problem per root cause. Ids: `p_<root_cause>`, except `validity_plan` → `p_validity_28` (the demo id).
+- `level`: `normal` | `rising` (z ≥ 1.5) | `spike` (z ≥ 2), highest level of the last 7 days (min 5 posts that day). Also on each sub-cause.
+- Daily counts per problem use only sources complete per day: `validity_plan` = X `query_type='topic'` + Google Play; other problems = Google Play.
+- `daily_counts`: one entry per day from the start of the problem's sources to the last day: 30 days for most problems, 8 days for `p_validity_28` (X topic collection started 2026-11-29). Charts must handle any length.
+- z-scores need 4 previous days (`min_periods=4`): a problem's first 4 days are always `normal`.
+- `post_count`: relevant posts with that root cause, praise included. A post with several root causes counts under each problem; never add problem counts into one total.
+- `trend_pct`: last 7 days vs the 7 before; `null` if either window has fewer than 10 posts.
+- `sub_causes[]` also carry: `cluster_id`, `level`, `trend_pct`, `switch_intent_pct`, `example_post_ids`. Mostly-praise clusters are left out.
+- `silent_customers`: affected customers from the simulated usage data (customers are not linked to posts, so silent = affected). `null` except for `p_validity_28`.
+- `segments` for `p_validity_28`: share of affected customers per segment (simulated data). `{}` for other problems.
+- `posts.problem_id`: one per relevant post; a post with several root causes goes to the more specific one.
 
 ## 2. Python functions
 

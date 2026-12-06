@@ -1,5 +1,6 @@
 """POST /problems/{id}/run, WS /runs/{run_id}/trace, GET /decisions, POST /decisions/{id}/approve"""
 import asyncio
+import re
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
@@ -79,5 +80,11 @@ async def approve(decision_id: str, body: Approval):
     # this process's WebSockets, so the backend delivers the push to the phone view.
     if updated["status"] == "approved" and not already_decided:
         from backend.routes.live import notify_demo_customer
-        await notify_demo_customer(card["problem_id"], updated.get("affected_customers", 0))
+        # Use the agents' own count (only customers with consent are notified), not all affected.
+        notified = updated.get("affected_customers", 0)
+        for event in resume_events(card["run_id"]):
+            match = re.search(r"\d[\d,]*", event["message"]) if event["type"] == "notified" else None
+            if match:
+                notified = int(match.group().replace(",", ""))
+        await notify_demo_customer(card["problem_id"], notified)
     return CARDS_BY_ID[decision_id]

@@ -42,18 +42,20 @@ def daily_counts(df: pd.DataFrame, date_col: str = "date", start=None, end=None)
 def detect_spikes(
     daily: pd.DataFrame,
     window: int = 7,
-    min_periods: int = 3,
+    min_periods: int = 4,
     z: float = 2.0,
     count_col: str = "count",
     min_std: float = 1.0,
     min_count: int = 0,
+    rising_z: float = 1.5,
 ) -> pd.DataFrame:
-    """Add baseline_mean, baseline_std, z, spike to a daily table (sorted by date).
+    """Add baseline_mean, baseline_std, z, spike, level to a daily table (sorted by date).
 
     Baseline = rolling mean/std over the previous `window` days (today excluded), needs at
     least `min_periods` previous days, otherwise z is NaN and spike is False.
     std is floored at `min_std` so a flat baseline (e.g. all zeros) doesn't give z = inf.
     A day also needs at least `min_count` posts to be a spike (0 -> 2 posts is not a story).
+    level: "spike" (z >= z), "rising" (z >= rising_z), else "normal"; both need min_count.
     """
     out = daily.sort_values("date").reset_index(drop=True).copy()
     prev = out[count_col].shift(1).rolling(window, min_periods=min_periods)
@@ -61,8 +63,21 @@ def detect_spikes(
     out["baseline_std"] = prev.std()
     std = out["baseline_std"].clip(lower=min_std)
     out["z"] = (out[count_col] - out["baseline_mean"]) / std
-    out["spike"] = ((out["z"] >= z) & (out[count_col] >= min_count)).fillna(False).astype(bool)
+    enough = out[count_col] >= min_count
+    out["spike"] = ((out["z"] >= z) & enough).fillna(False).astype(bool)
+    rising = ((out["z"] >= rising_z) & enough).fillna(False).astype(bool)
+    out["level"] = "normal"
+    out.loc[rising, "level"] = "rising"
+    out.loc[out["spike"], "level"] = "spike"
     return out
+
+
+LEVELS = ["normal", "rising", "spike"]
+
+
+def highest_level(levels) -> str:
+    """Highest alert level in a sequence ("normal" if empty)."""
+    return max(levels, key=LEVELS.index, default="normal")
 
 
 # ---------------------------------------------------------------- CLI
@@ -84,7 +99,7 @@ def main():
     ap = argparse.ArgumentParser(description="Daily spikes for the 28-day validity problem")
     ap.add_argument("--since", help="first day (default: first day of X topic coverage)")
     ap.add_argument("--window", type=int, default=7)
-    ap.add_argument("--min-periods", type=int, default=3)
+    ap.add_argument("--min-periods", type=int, default=4)
     ap.add_argument("--z", type=float, default=2.0)
     args = ap.parse_args()
 
