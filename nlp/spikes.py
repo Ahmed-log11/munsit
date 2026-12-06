@@ -46,12 +46,14 @@ def detect_spikes(
     z: float = 2.0,
     count_col: str = "count",
     min_std: float = 1.0,
+    min_count: int = 0,
 ) -> pd.DataFrame:
     """Add baseline_mean, baseline_std, z, spike to a daily table (sorted by date).
 
     Baseline = rolling mean/std over the previous `window` days (today excluded), needs at
     least `min_periods` previous days, otherwise z is NaN and spike is False.
     std is floored at `min_std` so a flat baseline (e.g. all zeros) doesn't give z = inf.
+    A day also needs at least `min_count` posts to be a spike (0 -> 2 posts is not a story).
     """
     out = daily.sort_values("date").reset_index(drop=True).copy()
     prev = out[count_col].shift(1).rolling(window, min_periods=min_periods)
@@ -59,7 +61,7 @@ def detect_spikes(
     out["baseline_std"] = prev.std()
     std = out["baseline_std"].clip(lower=min_std)
     out["z"] = (out[count_col] - out["baseline_mean"]) / std
-    out["spike"] = (out["z"] >= z).fillna(False).astype(bool)
+    out["spike"] = ((out["z"] >= z) & (out[count_col] >= min_count)).fillna(False).astype(bool)
     return out
 
 
