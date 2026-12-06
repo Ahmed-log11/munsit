@@ -9,7 +9,7 @@ router = APIRouter()
 FEED_SUBSCRIBERS: set[WebSocket] = set()
 PHONES: dict[str, set[WebSocket]] = defaultdict(set)
 NOTIFIED: dict[str, int] = defaultdict(int)   # problem_id -> customers notified
-DEMO_CUSTOMER = "c_001"
+DEMO_CUSTOMER = "c_0001"
 
 
 async def broadcast_post(post: dict):

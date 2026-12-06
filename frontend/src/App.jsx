@@ -12,7 +12,7 @@ import Phone from "./pages/Phone.jsx";
 const LINKS = [
   ["/", "Landing"], ["/home", "Home"], ["/problems/p_validity_28", "Problem"],
   ["/agents/p_validity_28", "Agents"], ["/persona/p_validity_28", "Persona"],
-  ["/decision", "Decision"], ["/impact/p_validity_28", "Impact"], ["/phone/c_001", "Phone"],
+  ["/decision", "Decision"], ["/impact/p_validity_28", "Impact"], ["/phone/c_0001", "Phone"],
 ];
 
 export default function App() {
