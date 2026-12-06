@@ -34,7 +34,7 @@ def _chat_model():
     key = os.getenv("LLM_API_KEY")
     if model.startswith("claude"):
         from langchain_anthropic import ChatAnthropic
-        return ChatAnthropic(model=model, api_key=key, temperature=0, max_tokens=1024)
+        return ChatAnthropic(model=model, api_key=key, max_tokens=1024)
     if model.startswith("gemini"):
         from langchain_google_genai import ChatGoogleGenerativeAI
         return ChatGoogleGenerativeAI(model=model, google_api_key=key, temperature=0)
