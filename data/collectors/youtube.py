@@ -14,6 +14,7 @@ Run (from repo root):
     python -m data.collectors.youtube --all-topics            # channels, no title filter
     python -m data.collectors.youtube --search                # channels + search (100 units per query)
     python -m data.collectors.youtube --refresh               # ignore the cache, fetch again
+    python -m data.collectors.youtube --refilter              # re-apply keep_video() to youtube.csv, 0 units
 
 Quota (YouTube Data API v3, 10,000 units/day): channels.list, playlistItems.list and
 commentThreads.list cost 1 unit per call; search.list costs 100 (at most MAX_SEARCHES per run).
@@ -47,6 +48,19 @@ CHANNELS = {
 TOPIC_WORDS = [
     "باقه", "باقات", "عرض", "عروض", "انترنت", "نت", "بيانات", "داتا", "شريحه", "شرائح",
     "esim", "5g", "سعر", "اسعار", "مسبقه الدفع", "مفوتر", "تجديد", "تعبئه", "شحن", "سوا", "جيجا",
+]
+
+# Video-level filter (keep_video): a video is kept if it is on the operator's official channel,
+# OR its title names the operator AND contains a telecom word. Matching is after normalize().
+OPERATOR_NAMES = {
+    "stc": ["stc", "اس تي سي", "الاتصالات السعوديه"],
+    "mobily": ["mobily", "موبايلي"],
+    "zain": ["zain", "زين"],
+    "virgin": ["virgin", "فيرجن"],
+}
+TELECOM_WORDS = [
+    "باقه", "باقات", "عرض", "عروض", "انترنت", "شبكه", "شريحه", "شرائح", "5g",
+    "راوتر", "فاتوره", "فواتير", "مسبقه الدفع", "تجديد",
 ]
 
 # --search queries -> the operator their comments are filed under.
@@ -152,6 +166,31 @@ def on_topic(title: str) -> bool:
     return False
 
 
+def names_operator(title: str, operator: str) -> bool:
+    t = normalize(title)
+    for name in OPERATOR_NAMES[operator]:
+        n = normalize(name)
+        if n.isascii():
+            if n in t:  # "stc" also matches "mystc"
+                return True
+        # Arabic: whole word, optionally with و/ب/ل/ف in front ("لزين"), so "زين" doesn't match "تزيين".
+        elif re.search(rf"(?<!\w)[وبلف]?{re.escape(n)}(?!\w)", t):
+            return True
+    return False
+
+
+def has_telecom_word(title: str) -> bool:
+    t = normalize(title)
+    return any(normalize(w) in t for w in TELECOM_WORDS)
+
+
+def keep_video(operator: str, channel_id: str | None, title: str) -> bool:
+    """Official channel of this operator, or title names the operator AND has a telecom word."""
+    if channel_id and channel_id == CHANNELS.get(operator):
+        return True
+    return names_operator(title, operator) and has_telecom_word(title)
+
+
 def channel_videos(yt: YouTube, uploads: str, n: int, max_scan: int, topic_only: bool) -> tuple[list, int]:
     """(video_id, title) of the newest n uploads (on-topic only if topic_only), and how many were scanned."""
     videos, token, scanned = [], None, 0
@@ -171,15 +210,15 @@ def channel_videos(yt: YouTube, uploads: str, n: int, max_scan: int, topic_only:
     return videos[:n], scanned
 
 
-def search_videos(yt: YouTube, query: str) -> list[tuple[str, str, str]]:
-    """(video_id, title, channel title) of the top Saudi videos for `query` in the last SEARCH_DAYS."""
+def search_videos(yt: YouTube, query: str) -> list[tuple[str, str, str, str]]:
+    """(video_id, title, channel id, channel title) of the top Saudi videos for `query` in the last SEARCH_DAYS."""
     # Rounded to the day so re-runs on the same day hit the cache.
     since = (datetime.now(timezone.utc).date() - timedelta(days=SEARCH_DAYS)).isoformat() + "T00:00:00Z"
     data = yt.get("search", part="snippet", q=query, type="video", regionCode="SA",
                   relevanceLanguage="ar", publishedAfter=since, maxResults=SEARCH_RESULTS,
                   order="relevance")
     return [(it["id"]["videoId"], html.unescape(it["snippet"]["title"]),
-             html.unescape(it["snippet"]["channelTitle"]))
+             it["snippet"]["channelId"], html.unescape(it["snippet"]["channelTitle"]))
             for it in data.get("items", []) if it["id"].get("videoId")]
 
 
@@ -219,12 +258,15 @@ class Collector:
         self.rows: list[dict] = []
         self.seen_comments: set[str] = set()
         self.seen_videos: set[str] = set()
-        self.stats = defaultdict(lambda: {"videos": 0, "comments": 0, "arabic": 0})
+        self.stats = defaultdict(lambda: {"videos": 0, "comments": 0, "arabic": 0, "dropped": 0})
 
-    def add_video(self, operator: str, video_id: str, title: str, label: str) -> None:
+    def add_video(self, operator: str, video_id: str, title: str, label: str, channel_id: str | None) -> None:
         if video_id in self.seen_videos:
             return
         self.seen_videos.add(video_id)
+        if not keep_video(operator, channel_id, title):  # checked before fetching comments: no quota spent
+            self.stats[label]["dropped"] += 1
+            return
         try:
             comments = video_comments(self.yt, video_id, self.max_comments)
         except RuntimeError as e:  # comments disabled, private video...
@@ -253,7 +295,7 @@ class Collector:
             videos, scanned = channel_videos(self.yt, uploads, n_videos, max_scan, topic_only)
             print(f"  scanned {scanned} uploads, {len(videos)} {'on-topic ' if topic_only else ''}videos picked")
             for video_id, title in videos:
-                self.add_video(operator, video_id, title, operator)
+                self.add_video(operator, video_id, title, operator, ch["id"])
             s = self.stats[operator]
             print(f"  {s['videos']} videos with comments, {s['comments']} comments, {s['arabic']} Arabic")
 
@@ -263,9 +305,57 @@ class Collector:
             before = self.stats[label]["arabic"]
             results = search_videos(self.yt, query)
             print(f"[search] \"{query}\" -> {operator}: {len(results)} videos")
-            for video_id, title, channel in results:
-                self.add_video(operator, video_id, title, label)
-            print(f"  +{self.stats[label]['arabic'] - before} Arabic comments")
+            dropped_before = self.stats[label]["dropped"]
+            for video_id, title, channel_id, _channel in results:
+                self.add_video(operator, video_id, title, label, channel_id)
+            print(f"  +{self.stats[label]['arabic'] - before} Arabic comments, "
+                  f"{self.stats[label]['dropped'] - dropped_before} videos dropped by the filter")
+
+
+def cached_video_channels() -> dict[str, str]:
+    """video_id -> channel id, read from cached playlistItems/search responses (no API calls)."""
+    owner = {}
+    for path in list(CACHE.glob("playlistItems_*.json")) + list(CACHE.glob("search_*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for it in data.get("items", []):
+            sn = it.get("snippet", {})
+            vid = it.get("contentDetails", {}).get("videoId") or it.get("id", {}).get("videoId")
+            if vid and sn.get("channelId"):
+                owner[vid] = sn["channelId"]
+    return owner
+
+
+def refilter() -> None:
+    """Apply keep_video() to the existing data/youtube.csv by video_title. No API calls."""
+    if not OUT.exists():
+        sys.exit(f"{OUT} not found")
+    with open(OUT, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    owner = cached_video_channels()
+
+    kept, before, after = [], defaultdict(int), defaultdict(int)
+    dropped_videos = defaultdict(set)
+    for r in rows:
+        before[r["operator"]] += 1
+        if keep_video(r["operator"], owner.get(r["video_id"]), r["video_title"]):
+            kept.append(r)
+            after[r["operator"]] += 1
+        else:
+            dropped_videos[r["operator"]].add(r["video_title"])
+
+    with open(OUT, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows(kept)
+
+    print(f"Re-filtered {OUT}: {len(rows)} -> {len(kept)} comments "
+          f"(channel known from cache for {sum(r['video_id'] in owner for r in rows)} of {len(rows)})")
+    for operator in CHANNELS:
+        print(f"  {operator:8} {before[operator]:5} -> {after[operator]:5}  "
+              f"({len(dropped_videos[operator])} videos dropped)")
+    for operator, titles in dropped_videos.items():
+        for t in sorted(titles)[:5]:
+            print(f"    dropped [{operator}] {t[:80]}")
 
 
 def main() -> None:
@@ -279,7 +369,13 @@ def main() -> None:
                         help=f"also search YouTube (100 units per query, max {MAX_SEARCHES} queries)")
     parser.add_argument("--max-comments", type=int, default=300, help="top-level comments per video")
     parser.add_argument("--refresh", action="store_true", help="ignore the cache and call the API again")
+    parser.add_argument("--refilter", action="store_true",
+                        help="apply the video filter to the existing youtube.csv (no API calls, no key needed)")
     args = parser.parse_args()
+
+    if args.refilter:
+        refilter()
+        return
 
     load_dotenv()
     key = os.getenv("YOUTUBE_API_KEY")
@@ -313,7 +409,8 @@ def main() -> None:
         print(f"\nWrote {len(rows)} Arabic comments to {OUT}")
         print("  by where the videos came from:")
         for label, s in col.stats.items():
-            print(f"    {label:16} {s['arabic']:5} Arabic / {s['comments']:5} total, {s['videos']:3} videos")
+            print(f"    {label:16} {s['arabic']:5} Arabic / {s['comments']:5} total, {s['videos']:3} videos, "
+                  f"{s['dropped']:3} dropped")
         print("  by operator:")
         dates = defaultdict(list)
         for r in rows:
