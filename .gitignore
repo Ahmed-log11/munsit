@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+node_modules/
+frontend/dist/
+.DS_Store
+
+# Data that can be re-collected (fixtures stay in git)
+data/raw/
+data/*.csv
+nlp/output/
+nlp/models/
+
+# LLM cache: commit it before the demo if you want it on every laptop
+cache/

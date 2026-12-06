@@ -1,0 +1,18 @@
+# Backend
+fastapi
+uvicorn[standard]
+pydantic
+psycopg[binary]
+
+# Data collection
+google-play-scraper
+requests
+
+# AI (install when you start that part)
+# langgraph
+# langchain-mcp-adapters
+# mcp
+# sentence-transformers
+# bertopic
+# transformers
+# torch
