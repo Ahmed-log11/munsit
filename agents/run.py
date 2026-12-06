@@ -1,69 +1,65 @@
-"""run_agents / resume.  STUB: replays a scripted trace so the backend and UI can be built now.
+"""run_agents / resume — the contract (docs/contract.md section 2), backed by the LangGraph graph
+in agents/graph.py.
 
-Plan (agents/graph.py): LangGraph orchestrator-workers — coordinator routes -> 5 department
-agents in parallel (each with its own MCP server) -> finance critic (up to 2 revise rounds)
--> decision card -> interrupt() for approval. Stream with astream_events.
+- run_agents() streams the graph with astream_events and yields the TraceEvents the nodes emit.
+  The run pauses at interrupt() after the decision card, so the last event is waiting_approval.
+- resume() continues the same run (MemorySaver, thread_id = run_id) with Command(resume=...)
+  and returns the updated card. Events emitted after approval (approved / rejected / notified)
+  are kept in resume_events(run_id).
+
+AGENT_TRACE_DELAY (seconds, default 0.4) paces the trace for the live demo, because cached
+LLM answers make the whole run finish in a blink.
 """
 import asyncio
 import itertools
-from datetime import datetime, timezone
+import os
 from typing import AsyncIterator, Literal
 
-from agents.tools import get_evidence, get_problem
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
+
+from agents.graph import build_graph
 
 _run_ids = itertools.count(1)
-CARDS: dict[str, dict] = {}  # run_id -> decision card (replace with the decisions table)
-
-
-def _event(run_id: str, agent: str, type_: str, message: str, tool: str | None = None, **extra) -> dict:
-    return {"run_id": run_id, "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "agent": agent, "type": type_, "tool": tool, "message": message, **extra}
+graph = build_graph(checkpointer=MemorySaver())
+RESUME_EVENTS: dict[str, list[dict]] = {}
 
 
 def new_run_id() -> str:
     return f"r_{next(_run_ids)}"
 
 
-async def run_agents(problem_id: str, run_id: str | None = None) -> AsyncIterator[dict]:
-    # TODO(AI): replace the script below with graph.astream_events(...)
-    run_id = run_id or new_run_id()
-    problem = get_problem(problem_id)
-    evidence = [p["id"] for p in get_evidence(problem_id)]
-    script = [
-        ("coordinator", "start", f"Received problem: {problem.get('name_en')}", None),
-        ("coordinator", "routed", "Routing to product, marketing, care", None),
-        ("product", "tool_call", "Checking plans catalog", "get_plan_catalog"),
-        ("product", "proposal", "Full-month (30-day) 15GB bundle at 75 SAR", None),
-        ("marketing", "proposal", "Message students: 'طلبتوا وسوّينا'", None),
-        ("care", "proposal", "Proactive SMS to silent customers whose data runs out early", None),
-        ("finance", "tool_call", "Costing the option", "cost_of_option"),
-        ("finance", "critique", "Margin drops 2%; acceptable if churn falls by 1 point", None),
-    ]
-    for agent, type_, message, tool in script:
-        await asyncio.sleep(0.6)
-        yield _event(run_id, agent, type_, message, tool)
+def _config(run_id: str) -> dict:
+    return {"configurable": {"thread_id": run_id}, "recursion_limit": 50}
 
-    card = {
-        "id": f"d_{run_id}", "problem_id": problem_id, "department": "product",
-        "title": "Full-month validity bundle",
-        "actions": [
-            {"department": "product", "action": "Launch a 30-day 15GB bundle at 75 SAR", "cost_per_user": 3.5},
-            {"department": "marketing", "action": "Notify affected students and drivers", "cost_per_user": 0.1},
-        ],
-        "affected_customers": 2620, "est_kept": 0, "margin_impact_pct": -2.0,
-        "reason": "Top complaint, rising 24%, 31% mention switching",
-        "finance_note": "Margin -2%, offset if churn drops by 1 point",
-        "evidence_post_ids": evidence, "status": "waiting",
-    }
-    CARDS[run_id] = card
-    yield _event(run_id, "coordinator", "decision_card", "Decision card ready", card=card)
-    yield _event(run_id, "coordinator", "waiting_approval", "Waiting for manager approval")
+
+async def _trace(graph_input, run_id: str) -> AsyncIterator[dict]:
+    delay = float(os.getenv("AGENT_TRACE_DELAY", "0.4"))
+    async for ev in graph.astream_events(graph_input, _config(run_id), version="v2"):
+        if ev["event"] == "on_custom_event" and ev["name"] == "trace":
+            if delay:
+                await asyncio.sleep(delay)
+            yield ev["data"]
+
+
+async def run_agents(problem_id: str, run_id: str | None = None) -> AsyncIterator[dict]:
+    run_id = run_id or new_run_id()
+    async for event in _trace({"run_id": run_id, "problem_id": problem_id}, run_id):
+        yield event
 
 
 async def resume(run_id: str, decision: Literal["approve", "modify", "reject"], note: str | None = None) -> dict:
-    # TODO(AI): resume the LangGraph thread with Command(resume=...)
-    card = CARDS[run_id]
-    card["status"] = {"approve": "approved", "modify": "modified", "reject": "rejected"}[decision]
-    if note:
-        card["note"] = note
-    return card
+    snapshot = await graph.aget_state(_config(run_id))
+    if "approval" not in (snapshot.next or ()):
+        card = (snapshot.values or {}).get("card")
+        if card and card["status"] != "waiting":
+            return card  # already decided (double click, Slack retry): no second decision
+        raise KeyError(f"Run {run_id} is not waiting for approval")
+    events = RESUME_EVENTS.setdefault(run_id, [])
+    async for event in _trace(Command(resume={"decision": decision, "note": note}), run_id):
+        events.append(event)
+    return (await graph.aget_state(_config(run_id))).values["card"]
+
+
+def resume_events(run_id: str) -> list[dict]:
+    return RESUME_EVENTS.get(run_id, [])

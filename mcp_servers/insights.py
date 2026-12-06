@@ -9,7 +9,7 @@ from mcp.server.fastmcp import FastMCP
 
 from agents import tools
 
-mcp = FastMCP("insights")
+mcp = FastMCP("insights", log_level="WARNING")
 mcp.tool()(tools.get_problem)
 mcp.tool()(tools.get_evidence)
 
