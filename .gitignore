@@ -15,7 +15,11 @@ nlp/output/*
 !nlp/output/labeled_posts.csv
 !nlp/output/embeddings.npy
 !nlp/output/embedding_ids.csv
+# deploy (docs/deploy.md): persona question vectors for the torch-free server
+!nlp/output/query_embeddings.json
 nlp/models/
 
 # LLM cache: commit it before the demo if you want it on every laptop
 cache/
+# deploy (docs/deploy.md): the deployed server runs LLM_CACHE_ONLY=true, so the cache ships in git
+!cache/

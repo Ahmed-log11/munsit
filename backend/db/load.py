@@ -1,14 +1,16 @@
-"""Load data/*.csv and the fixtures into Postgres.  Run from the repo root:  python -m backend.db.load
+"""Load data/*.csv (and the sample posts) into Postgres.  Run from the repo root:  python -m backend.db.load
 
 Idempotent: run it as often as you like.
-- posts, customers, outages, problems: upsert on the primary key.
+- posts, customers, outages: upsert on the primary key.
   posts only overwrites the raw columns, so NLP labels / embeddings already in the table survive.
 - recharges (no primary key): truncate + insert.
 
-TODO(Platform): also load nlp/output/labeled_posts.csv and problems.json.
+Problems are NOT written here (the old fixture problem used to overwrite the real p_validity_28).
+They come only from the NLP pipeline: `python -m nlp.build_problems` writes nlp/output/problems.json
+and upserts the same problems into the problems table (and sets posts.problem_id).
+Labels go in with `python -m nlp.save_labels_db`.
 """
 import csv
-import json
 import os
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
@@ -126,14 +128,6 @@ def load_outages(cur):
     """, rows)
 
 
-def load_problem(cur):
-    problem = fixtures.problem()
-    cur.execute(
-        "INSERT INTO problems (id, json) VALUES (%s, %s) ON CONFLICT (id) DO UPDATE SET json = EXCLUDED.json",
-        (problem["id"], json.dumps(problem, ensure_ascii=False)),
-    )
-
-
 TABLES = ["posts", "customers", "recharges", "outages", "problems"]
 
 
@@ -144,7 +138,6 @@ def main():
         load_customers(cur)
         load_recharges(cur)
         load_outages(cur)
-        load_problem(cur)
         conn.commit()
 
         print("Row counts:")

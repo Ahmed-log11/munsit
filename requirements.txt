@@ -3,6 +3,7 @@ fastapi
 uvicorn[standard]
 pydantic
 psycopg[binary]
+psycopg-pool==3.3.3
 
 # Data collection
 google-play-scraper
@@ -23,3 +24,6 @@ langchain-anthropic
 # bertopic
 # transformers
 # torch
+
+# Tests
+pytest==9.2.0

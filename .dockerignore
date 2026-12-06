@@ -1,0 +1,41 @@
+# Keep the image small and secret-free (docs/deploy.md).
+
+# secrets / local env
+.env
+.env.*
+.claude/
+
+# Python envs and build junk
+.venv/
+venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+
+# git, editors
+.git/
+.vscode/
+.idea/
+
+# frontend (deployed on Vercel) and designs
+frontend/
+node_modules/
+**/node_modules/
+designs/
+
+# raw data dumps: the server reads Postgres (loaded from the laptop)
+data/raw/
+data/*.csv
+
+# NLP artifacts the server must not load (no torch on the server)
+nlp/output/embeddings.npy
+nlp/output/embedding_ids.csv
+nlp/output/clusters.csv
+nlp/output/clusters.json
+nlp/output/*.log
+nlp/output/notifications.jsonl
+nlp/models/
+
+# not needed at runtime
+docs/
+tests/

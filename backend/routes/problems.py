@@ -1,53 +1,58 @@
-"""/problems, /problems/{id}, /problems/{id}/posts, /stats, /impact/{problem_id}"""
-from fastapi import APIRouter, HTTPException
+"""/problems, /problems/{id}, /problems/{id}/posts, /stats, /impact/{problem_id}
 
-from common import fixtures
-from nlp.build_problems import load_problems
+Real data only (backend/repo.py): Postgres, else nlp/output files. Never the old fixtures.
+Every response carries X-Data-Source: postgres | files.
+"""
+from fastapi import APIRouter, HTTPException, Query, Response
+
+from backend import repo
 from backend.routes.runs import CARDS_BY_ID
-from backend.routes.live import NOTIFIED
 
 router = APIRouter()
-SUMMARY = ["id", "name_ar", "name_en", "root_cause", "post_count", "trend_pct", "switch_intent_pct", "spike"]
 
 
-def _get(problem_id: str) -> dict:
-    p = next((p for p in load_problems() if p["id"] == problem_id), None)
-    if not p:
-        raise HTTPException(404, "problem not found")
-    return p
+def _tag(response: Response) -> None:
+    response.headers["X-Data-Source"] = repo.source()
 
 
 @router.get("/problems")
-def list_problems():
-    return [{k: p[k] for k in SUMMARY} for p in load_problems()]
+def list_problems(response: Response):
+    out = repo.list_problems()
+    _tag(response)
+    return out
 
 
 @router.get("/problems/{problem_id}")
-def get_problem(problem_id: str):
-    p = _get(problem_id)
-    ids = set(p["example_post_ids"])
-    return {**p, "example_posts": [x for x in fixtures.posts() if x["id"] in ids]}
+def get_problem(problem_id: str, response: Response):
+    p = repo.get_problem(problem_id)
+    if p is None:
+        raise HTTPException(404, "problem not found", headers={"X-Data-Source": repo.source()})
+    _tag(response)
+    return p
 
 
 @router.get("/problems/{problem_id}/posts")
-def get_posts(problem_id: str, limit: int = 50):
-    _get(problem_id)
-    return fixtures.posts()[:limit]  # TODO(Platform): query posts table by problem_id
+def get_posts(problem_id: str, response: Response, limit: int = Query(20, ge=1)):
+    if all(p["id"] != problem_id for p in repo.list_problems()):
+        raise HTTPException(404, "problem not found", headers={"X-Data-Source": repo.source()})
+    out = repo.get_posts(problem_id, limit)
+    _tag(response)
+    return out
 
 
 @router.get("/stats")
-def stats():
-    problems = load_problems()
-    return {
-        "posts": sum(p["post_count"] for p in problems),
-        "open_problems": len(problems),
-        "switch_pct": problems[0]["switch_intent_pct"] if problems else 0,
-        "decisions_waiting": sum(1 for c in CARDS_BY_ID.values() if c["status"] == "waiting"),
-    }
+def stats(response: Response):
+    # Decision cards still live in backend memory (runs.CARDS_BY_ID); merge them with the table.
+    waiting = {cid for cid, c in CARDS_BY_ID.items() if c.get("status") == "waiting"}
+    out = repo.get_stats(waiting)
+    _tag(response)
+    return out
 
 
 @router.get("/impact/{problem_id}")
-def impact(problem_id: str):
-    before = _get(problem_id)["daily_counts"]
-    after = [{"date": d["date"], "count": round(d["count"] * 0.55)} for d in before[-5:]]  # simulated
-    return {"before": before, "after": after, "notified": NOTIFIED.get(problem_id, 0)}
+def impact(problem_id: str, response: Response):
+    out = repo.get_impact(problem_id)
+    if out is None:
+        raise HTTPException(404, "problem not found", headers={"X-Data-Source": repo.source()})
+    _tag(response)
+    return out

@@ -1,0 +1,27 @@
+# Deployed backend (Railway). See docs/deploy.md.
+# No torch / sentence-transformers / bertopic / transformers / pandas: the server never embeds or
+# clusters. Persona questions use nlp/output/query_embeddings.json (precomputed on the laptop).
+# Pinned to the versions tested in the dev .venv.
+
+# Backend
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+psycopg[binary]==3.3.9
+psycopg-pool==3.3.3
+python-dotenv==1.2.4
+
+# Agents
+langgraph==1.2.25
+langgraph-checkpoint==4.3.2
+langchain-core==1.9.1
+langchain-mcp-adapters==0.3.2
+mcp==1.30.0
+langchain-anthropic==1.9.0
+anthropic==2.17.0
+# persona ranking with precomputed question vectors (same float32 math as the laptop)
+numpy==2.4.6
+
+# Smoke test (infra/smoke_demo.py) can run inside the container too
+httpx==0.29.0
+websockets==17.4
