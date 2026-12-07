@@ -11,7 +11,7 @@ Design: `docs/design/landing-figma.png`. Screenshots: `docs/reviews/screens-H/`.
 | `frontend/src/assets/landing/phone-ar.webp` | **New.** Real `/phone/c_0001` screenshot (AR, 390x844, 2x) taken after a real approval, with the "طلبتوا وسوّينا" card. 29 KB |
 | `frontend/src/i18n/en.json`, `ar.json` | `landing.*` block replaced with the new strings. Old landing keys removed (nothing else used them). Nothing outside `landing` changed |
 | `frontend/src/App.jsx` | Routes: `/` → Landing, `/radar` → Radar, `/welcome` → redirect to `/`. NotFound gets a link to `/radar` |
-| `frontend/src/components/Layout.jsx` | Sidebar logo (`Brand` default) and the "Pain radar" nav item → `/radar` |
+| `frontend/src/components/Layout.jsx` | The "Pain radar" nav item → `/radar`. The sidebar logo still goes to `/` (the landing page) |
 | `frontend/src/pages/Ask.jsx`, `Impact.jsx`, `Problem.jsx` | Back links → `/radar` |
 | `infra/e2e_demo.py` | Screens list: `landing` at `/` and `radar` at `/radar` (the `welcome` entry is removed). The story and ask steps now open `/radar`. New check: `/welcome` redirects to `/` |
 
@@ -23,7 +23,7 @@ No other page's look or behavior changed. There are no new npm packages and no L
 |---|---|---|
 | `App.jsx` route | `/welcome` = Landing, index `/` = Radar | `/` = Landing, `/radar` = Radar, `/welcome` → `<Navigate to="/" replace>` |
 | `App.jsx` NotFound | no link | link "← Pain radar" → `/radar` |
-| `Layout.jsx` `Brand` default `to` (sidebar logo and mobile top bar logo) | `/` | `/radar` |
+| `Layout.jsx` `Brand` default `to` (sidebar logo and mobile top bar logo) | `/` | `/` (kept: the console logo goes back to the landing page, user request) |
 | `Layout.jsx` NavItem "Pain radar" (and its active match) | `/` | `/radar` |
 | `Ask.jsx` back link "← Pain radar" | `/` | `/radar` |
 | `Impact.jsx` "Back to the radar →" | `/` | `/radar` |

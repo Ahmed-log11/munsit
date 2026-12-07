@@ -8,7 +8,7 @@ import { num } from "../lib/format.js";
 import { LogoEar, Wordmark } from "./icons.jsx";
 import { Dot, LanguageToggle, ThemeToggle } from "./ui.jsx";
 
-export function Brand({ to = "/radar" }) {
+export function Brand({ to = "/" }) {
   return (
     <Link to={to} className="flex items-center gap-3 px-2 text-brand" aria-label="منصت">
       <LogoEar size={36} />
