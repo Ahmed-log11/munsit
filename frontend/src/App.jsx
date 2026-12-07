@@ -11,6 +11,7 @@ import Persona from "./pages/Persona.jsx";
 import Phone from "./pages/Phone.jsx";
 import Posts from "./pages/Posts.jsx";
 import Problem from "./pages/Problem.jsx";
+import ProblemsList from "./pages/ProblemsList.jsx";
 import RadarPage from "./pages/Radar.jsx";
 
 function NotFound() {
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/phone/:customerId" element={<Phone />} />
       <Route element={<Layout />}>
         <Route path="/radar" element={<RadarPage />} />
+        <Route path="/problems" element={<ProblemsList />} />
         <Route path="/problems/:id" element={<Problem />} />
         <Route path="/problems/:id/posts" element={<Posts />} />
         <Route path="/agents/:id" element={<Agents />} />

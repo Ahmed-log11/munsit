@@ -472,5 +472,10 @@
     "billing": "Billing",
     "sim_esim": "SIM & eSIM",
     "other": "Other"
+  },
+  "problems_list": {
+    "title": "All problems",
+    "subtitle": "{n} problems, spikes first, then by number of posts",
+    "list_title": "Problems"
   }
 }

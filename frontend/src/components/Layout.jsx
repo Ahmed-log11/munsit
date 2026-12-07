@@ -56,7 +56,7 @@ function SidebarContent() {
       )}
       <nav className="flex flex-col gap-1" aria-label={t("nav.aria")}>
         <NavItem to="/radar" end label={t("nav.radar")} match={(p) => p === "/radar" || p.startsWith("/ask")} />
-        {fid && <NavItem to={`/problems/${fid}`} label={t("nav.problems")} count={stats?.open_problems ?? problems?.length}
+        {fid && <NavItem to="/problems" label={t("nav.problems")} count={stats?.open_problems ?? problems?.length}
           match={(p) => p.startsWith("/problems")} />}
         {fid && <NavItem to={`/agents/${fid}`} label={t("nav.agents")} match={(p) => p.startsWith("/agents")} />}
         {fid && <NavItem to={`/persona/${fid}/student`} label={t("nav.personas")} match={(p) => p.startsWith("/persona")} />}
