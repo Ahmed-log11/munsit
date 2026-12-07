@@ -1,40 +1,39 @@
-import { NavLink, Route, Routes } from "react-router-dom";
-import Landing from "./pages/Landing.jsx";
-import Home from "./pages/Home.jsx";
-import Problem from "./pages/Problem.jsx";
+import { Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout.jsx";
+import { Empty } from "./components/ui.jsx";
+import { useT } from "./i18n/index.jsx";
 import Agents from "./pages/Agents.jsx";
-import Persona from "./pages/Persona.jsx";
-import Decision from "./pages/Decision.jsx";
+import Ask from "./pages/Ask.jsx";
+import Decisions from "./pages/Decisions.jsx";
 import Impact from "./pages/Impact.jsx";
+import Landing from "./pages/Landing.jsx";
+import Persona from "./pages/Persona.jsx";
 import Phone from "./pages/Phone.jsx";
+import Posts from "./pages/Posts.jsx";
+import Problem from "./pages/Problem.jsx";
+import RadarPage from "./pages/Radar.jsx";
 
-// Dev navigation only: replace with the designer's navigation.
-const LINKS = [
-  ["/", "Landing"], ["/home", "Home"], ["/problems/p_validity_28", "Problem"],
-  ["/agents/p_validity_28", "Agents"], ["/persona/p_validity_28", "Persona"],
-  ["/decision", "Decision"], ["/impact/p_validity_28", "Impact"], ["/phone/c_0001", "Phone"],
-];
+function NotFound() {
+  const { t } = useT();
+  return <Empty title={t("common.not_found")} />;
+}
 
 export default function App() {
   return (
-    <div className="min-h-screen">
-      <nav className="flex gap-3 p-3 text-sm border-b" dir="ltr">
-        {LINKS.map(([to, label]) => (
-          <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "font-bold" : "")}>
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/home" element={<Home />} />
+    <Routes>
+      <Route path="/welcome" element={<Landing />} />
+      <Route path="/phone/:customerId" element={<Phone />} />
+      <Route element={<Layout />}>
+        <Route index element={<RadarPage />} />
         <Route path="/problems/:id" element={<Problem />} />
+        <Route path="/problems/:id/posts" element={<Posts />} />
         <Route path="/agents/:id" element={<Agents />} />
-        <Route path="/persona/:id" element={<Persona />} />
-        <Route path="/decision" element={<Decision />} />
+        <Route path="/persona/:id/:segment" element={<Persona />} />
+        <Route path="/decisions" element={<Decisions />} />
         <Route path="/impact/:id" element={<Impact />} />
-        <Route path="/phone/:customerId" element={<Phone />} />
-      </Routes>
-    </div>
+        <Route path="/ask" element={<Ask />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }

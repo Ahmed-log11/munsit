@@ -1,29 +1,58 @@
-// API client. Falls back to fixtures when the backend is down, so screens can be built anytime.
-import problemFixture from "./fixtures/p_validity_28.json";
+// API client. When the backend is down, the dashboard reads src/fixtures/problems.json (a copy of the real
+// nlp/output/problems.json) and the UI shows an "offline" chip: never invented numbers.
+import problemsFixture from "./fixtures/problems.json";
 
 export const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 const WS = API.replace(/^http/, "ws");
 
-const FALLBACK = {
-  "/problems": [problemFixture],
-  [`/problems/${problemFixture.id}`]: { ...problemFixture, example_posts: [] },
-  "/stats": { posts: problemFixture.post_count, open_problems: 1, switch_pct: problemFixture.switch_intent_pct, decisions_waiting: 0 },
-  "/briefing": [],
-};
+const SUMMARY_FIELDS = ["id", "name_ar", "name_en", "root_cause", "post_count", "trend_pct",
+  "switch_intent_pct", "spike", "level"];
+
+function fallbackFor(path) {
+  if (path === "/problems") {
+    return problemsFixture.map((p) => Object.fromEntries(SUMMARY_FIELDS.map((k) => [k, p[k]])));
+  }
+  const one = path.match(/^\/problems\/([^/?]+)$/);
+  if (one) {
+    const p = problemsFixture.find((x) => x.id === one[1]);
+    return p ? { ...p, example_posts: [] } : undefined;
+  }
+  if (path === "/stats") return { open_problems: problemsFixture.length, decisions_waiting: 0 };
+  return undefined;
+}
+
+// Backend reachability, shown in the sidebar. "files" / "postgres" come from the X-Data-Source header.
+let status = { online: null, source: null };
+const listeners = new Set();
+function setStatus(next) {
+  if (next.online === status.online && next.source === status.source) return;
+  status = next;
+  listeners.forEach((fn) => fn(status));
+}
+export const getStatus = () => status;
+export function onStatus(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 async function request(path, options = {}) {
+  let res;
   try {
-    const res = await fetch(API + path, {
+    res = await fetch(API + path, {
       headers: { "Content-Type": "application/json" },
       ...options,
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
-    if (!res.ok) throw new Error(`${res.status} ${path}`);
-    return await res.json();
   } catch (err) {
-    if (path in FALLBACK) return FALLBACK[path];
+    setStatus({ online: false, source: "fixture" });
+    const fb = fallbackFor(path);
+    if (fb !== undefined) return fb;
     throw err;
   }
+  setStatus({ online: true, source: res.headers.get("X-Data-Source") || status.source });
+  if (!res.ok) {
+    const error = new Error(`${res.status} ${path}`);
+    error.status = res.status;
+    throw error;
+  }
+  return res.json();
 }
 
 export const api = {
@@ -43,11 +72,13 @@ export const api = {
 };
 
 // Open a WebSocket and call onMessage(json) per message. Returns a close function.
-export function subscribe(path, onMessage) {
+export function subscribe(path, onMessage, { onOpen, onClose } = {}) {
   const ws = new WebSocket(WS + path);
+  if (onOpen) ws.onopen = onOpen;
   ws.onmessage = (e) => {
     const data = JSON.parse(e.data);
     if (data.type !== "ping") onMessage(data);
   };
+  if (onClose) ws.onclose = onClose;
   return () => ws.close();
 }

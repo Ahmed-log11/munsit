@@ -1,1 +1,85 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-sans-arabic/400.css";
+@import "@fontsource/ibm-plex-sans-arabic/500.css";
+@import "@fontsource/ibm-plex-sans-arabic/600.css";
+@import "@fontsource/ibm-plex-sans-arabic/700.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Color tokens = Figma "Color" collection (Light / Dark modes), exact values */
+:root {
+  --bg: #f8f7fb; --surface: #ffffff; --tint: #f6f3ff; --tint-2: #ede7ff; --tint-max: #dcd0ff;
+  --accent: #6a3de0; --accent-hover: #5529c2; --accent-deep: #43209a;
+  --band: #2c1566; --band-deep: #170b38;
+  --spike-bg: #fff0f1; --voice-bg: #fff5e5; --voice-soft: #fffbf3; --fixed-bg: #eaf7ef;
+  --ink: #19152b; --ink-2: #3f3a56; --ink-3: #625c7a; --link: #5529c2; --on-tint: #43209a; --brand: #6a3de0;
+  --on-accent: #ffffff; --on-band-muted: #dcd0ff; --spike-ink: #b42335; --voice-ink: #8a5300; --fixed-ink: #17804a;
+  --line: #e6e3ef; --line-strong: #d3cfe0; --tint-border: #dcd0ff; --accent-border: #6a3de0;
+  --spike-border: #f6c9ce; --voice-border: #f3d9a8; --spike-ring: #fad7db; --voice-ring: #fde7c4;
+  --voice: #f2a33a; --spike: #c92a3e; --fixed: #17804a; --on-voice: #19152b;
+  --chart-300: #c0aaff; --chart-400: #9f7bfa; --chart-500: #7f55f0;
+  --toggle-sun-bg: #ffffff; --toggle-moon-bg: #ede7ff; --toggle-sun-icon: #5529c2; --toggle-moon-icon: #625c7a;
+  --toggle-sun-border: #e6e3ef; --toggle-moon-border: #ede7ff;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0e0920; --surface: #191231; --tint: #221944; --tint-2: #2c2059; --tint-max: #3a2b72;
+  --accent: #7a50f0; --accent-hover: #6a3de0; --accent-deep: #5b3bc8;
+  --band: #2a1a62; --band-deep: #07040f;
+  --spike-bg: #3a1222; --voice-bg: #33240c; --voice-soft: #261b0b; --fixed-bg: #0f2e1e;
+  --ink: #f2effa; --ink-2: #c8c2db; --ink-3: #a39cbd; --link: #b9a2ff; --on-tint: #d3c6ff; --brand: #a98bff;
+  --on-accent: #ffffff; --on-band-muted: #dcd0ff; --spike-ink: #ff8d9a; --voice-ink: #ffc978; --fixed-ink: #6fdc9f;
+  --line: #2d2550; --line-strong: #463c70; --tint-border: #3e2f7a; --accent-border: #7a50f0;
+  --spike-border: #6a2234; --voice-border: #5e4318; --spike-ring: #5a1a2a; --voice-ring: #4a3412;
+  --toggle-sun-bg: #ede7ff; --toggle-moon-bg: #ffffff; --toggle-sun-icon: #625c7a; --toggle-moon-icon: #5529c2;
+  --toggle-sun-border: #ede7ff; --toggle-moon-border: #e6e3ef;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-tint: var(--tint); --color-tint-2: var(--tint-2);
+  --color-tint-max: var(--tint-max); --color-accent: var(--accent); --color-accent-hover: var(--accent-hover);
+  --color-accent-deep: var(--accent-deep); --color-band: var(--band); --color-band-deep: var(--band-deep);
+  --color-spike-bg: var(--spike-bg); --color-voice-bg: var(--voice-bg); --color-voice-soft: var(--voice-soft);
+  --color-fixed-bg: var(--fixed-bg); --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-ink-3: var(--ink-3);
+  --color-link: var(--link); --color-on-tint: var(--on-tint); --color-brand: var(--brand); --color-on-accent: var(--on-accent);
+  --color-on-band-muted: var(--on-band-muted); --color-spike-ink: var(--spike-ink); --color-voice-ink: var(--voice-ink);
+  --color-fixed-ink: var(--fixed-ink); --color-line: var(--line); --color-line-strong: var(--line-strong);
+  --color-tint-border: var(--tint-border); --color-accent-border: var(--accent-border); --color-spike-border: var(--spike-border);
+  --color-voice-border: var(--voice-border); --color-spike-ring: var(--spike-ring); --color-voice-ring: var(--voice-ring);
+  --color-voice: var(--voice); --color-spike: var(--spike); --color-fixed: var(--fixed); --color-on-voice: var(--on-voice);
+  --color-chart-300: var(--chart-300); --color-chart-400: var(--chart-400); --color-chart-500: var(--chart-500);
+}
+
+@theme {
+  /* Radius / spacing (Figma Radius + Spacing collections) */
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; --radius-2xl: 28px;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Type scale (Figma text styles), fluid from 1024px to 1440px */
+  --text-h1: clamp(26px, 1.15rem + 0.9vw, 32px); --text-h1--line-height: 1.25; --text-h1--letter-spacing: -0.5px;
+  --text-h3: 18px; --text-h3--line-height: 26px;
+  --text-lead: 18px; --text-lead--line-height: 28px;
+  --text-body: 15px; --text-body--line-height: 24px;
+  --text-small: 14px; --text-small--line-height: 22px;
+  --text-label: 13px; --text-label--line-height: 18px;
+  --text-caption: 12px; --text-caption--line-height: 16px;
+}
+
+html { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; }
+html[lang="ar"] body { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif; }
+
+.num { unicode-bidi: isolate; direction: ltr; font-variant-numeric: tabular-nums; }
+
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+.live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .35s ease-out both; }
+@keyframes typing { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+.typing span { animation: typing 1.2s infinite; } .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+@media (prefers-reduced-motion: reduce) { .live-dot, .fade-up, .typing span { animation: none; } }

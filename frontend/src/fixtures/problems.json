@@ -1,0 +1,1935 @@
+[
+  {
+    "id": "p_validity_28",
+    "name_ar": "صلاحية الباقة ٢٨ يوم",
+    "name_en": "28-day validity / data expires early",
+    "root_cause": "validity_plan",
+    "post_count": 154,
+    "trend_pct": null,
+    "switch_intent_pct": 3.9,
+    "level": "spike",
+    "spike": true,
+    "daily_counts": [
+      {
+        "date": "2026-11-29",
+        "count": 2
+      },
+      {
+        "date": "2026-11-30",
+        "count": 4
+      },
+      {
+        "date": "2026-12-01",
+        "count": 3
+      },
+      {
+        "date": "2026-12-02",
+        "count": 5
+      },
+      {
+        "date": "2026-12-03",
+        "count": 12
+      },
+      {
+        "date": "2026-12-04",
+        "count": 1
+      },
+      {
+        "date": "2026-12-05",
+        "count": 3
+      },
+      {
+        "date": "2026-12-06",
+        "count": 3
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "validity_plan_0",
+        "name_en": "Plan renewal and activation problems",
+        "name_ar": "مشاكل تجديد الباقة وتفعيلها",
+        "post_count": 56,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 5.4,
+        "example_post_ids": [
+          "x_2127277268657721588",
+          "as_14862666627",
+          "x_2127073406457892986"
+        ]
+      },
+      {
+        "cluster_id": "validity_plan_1",
+        "name_en": "28-day plan instead of 30",
+        "name_ar": "الباقة 28 يوم بدل 30",
+        "post_count": 54,
+        "level": "spike",
+        "trend_pct": null,
+        "switch_intent_pct": 3.7,
+        "example_post_ids": [
+          "x_2128253382272106876",
+          "x_2128425011044090179",
+          "x_2127295248799879318"
+        ]
+      },
+      {
+        "cluster_id": "validity_plan_2",
+        "name_en": "Data runs out before plan ends",
+        "name_ar": "الإنترنت يخلص قبل نهاية الباقة",
+        "post_count": 44,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 2.3,
+        "example_post_ids": [
+          "gp_dd072dda-9da5-4035-8c84-b34b7ee5a152",
+          "x_2128111127200456726",
+          "gp_db8004ec-7daa-46b2-8c6e-485707f5b9d2"
+        ]
+      }
+    ],
+    "segments": {
+      "student": 0.53,
+      "driver": 0.29,
+      "visitor": 0.12,
+      "family": 0.03,
+      "other": 0.03
+    },
+    "example_post_ids": [
+      "x_2127277268657721588",
+      "as_14862666627",
+      "x_2128253382272106876",
+      "x_2128425011044090179",
+      "gp_dd072dda-9da5-4035-8c84-b34b7ee5a152",
+      "x_2128111127200456726"
+    ],
+    "silent_customers": 1374
+  },
+  {
+    "id": "p_app",
+    "name_ar": "مشاكل وأعطال التطبيق",
+    "name_en": "Mobile app problems and failures",
+    "root_cause": "app",
+    "post_count": 2297,
+    "trend_pct": -11.8,
+    "switch_intent_pct": 2.7,
+    "level": "normal",
+    "spike": false,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 22
+      },
+      {
+        "date": "2026-11-08",
+        "count": 19
+      },
+      {
+        "date": "2026-11-09",
+        "count": 13
+      },
+      {
+        "date": "2026-11-10",
+        "count": 8
+      },
+      {
+        "date": "2026-11-11",
+        "count": 9
+      },
+      {
+        "date": "2026-11-12",
+        "count": 9
+      },
+      {
+        "date": "2026-11-13",
+        "count": 9
+      },
+      {
+        "date": "2026-11-14",
+        "count": 4
+      },
+      {
+        "date": "2026-11-15",
+        "count": 17
+      },
+      {
+        "date": "2026-11-16",
+        "count": 8
+      },
+      {
+        "date": "2026-11-17",
+        "count": 10
+      },
+      {
+        "date": "2026-11-18",
+        "count": 5
+      },
+      {
+        "date": "2026-11-19",
+        "count": 11
+      },
+      {
+        "date": "2026-11-20",
+        "count": 10
+      },
+      {
+        "date": "2026-11-21",
+        "count": 15
+      },
+      {
+        "date": "2026-11-22",
+        "count": 7
+      },
+      {
+        "date": "2026-11-23",
+        "count": 9
+      },
+      {
+        "date": "2026-11-24",
+        "count": 22
+      },
+      {
+        "date": "2026-11-25",
+        "count": 10
+      },
+      {
+        "date": "2026-11-26",
+        "count": 10
+      },
+      {
+        "date": "2026-11-27",
+        "count": 19
+      },
+      {
+        "date": "2026-11-28",
+        "count": 7
+      },
+      {
+        "date": "2026-11-29",
+        "count": 8
+      },
+      {
+        "date": "2026-11-30",
+        "count": 14
+      },
+      {
+        "date": "2026-12-01",
+        "count": 17
+      },
+      {
+        "date": "2026-12-02",
+        "count": 12
+      },
+      {
+        "date": "2026-12-03",
+        "count": 13
+      },
+      {
+        "date": "2026-12-04",
+        "count": 11
+      },
+      {
+        "date": "2026-12-05",
+        "count": 8
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "app_0",
+        "name_en": "App freezes and hangs often",
+        "name_ar": "التطبيق يعلق ويتجمد كثير",
+        "post_count": 393,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 1.3,
+        "example_post_ids": [
+          "as_14697504635",
+          "gp_565f2d39-c5b8-4bca-a6cc-cbc65d0f5ed2",
+          "gp_1fa77896-301f-4847-bc58-6483a6632112"
+        ]
+      },
+      {
+        "cluster_id": "app_1",
+        "name_en": "Poor app with freezes and errors",
+        "name_ar": "التطبيق سيء ويعلق ويعطي أخطاء",
+        "post_count": 373,
+        "level": "spike",
+        "trend_pct": 33.3,
+        "switch_intent_pct": 10.5,
+        "example_post_ids": [
+          "gp_0f1b342f-8688-41c7-8e38-969a9dce90dc",
+          "gp_c37371c3-2e8c-441a-ba8e-74cc5e00b2dd",
+          "gp_88c19063-4fee-43c4-8090-dc382ba628eb"
+        ]
+      },
+      {
+        "cluster_id": "app_3",
+        "name_en": "Cannot log in to app",
+        "name_ar": "تعذر تسجيل الدخول للتطبيق",
+        "post_count": 342,
+        "level": "spike",
+        "trend_pct": 40.0,
+        "switch_intent_pct": 1.2,
+        "example_post_ids": [
+          "gp_6a7f65cc-9f9f-41c0-8f23-a21f1017fe43",
+          "gp_3c6998ff-a8cf-4887-a04f-4905799c4f3c",
+          "gp_87b9d0ae-9681-457e-9ac1-8fe51bb8aac5"
+        ]
+      },
+      {
+        "cluster_id": "app_4",
+        "name_en": "App not working at all",
+        "name_ar": "التطبيق لا يعمل نهائياً",
+        "post_count": 318,
+        "level": "normal",
+        "trend_pct": -16.7,
+        "switch_intent_pct": 0.6,
+        "example_post_ids": [
+          "gp_55dc0546-467b-43bf-abce-b5a5658903d3",
+          "gp_31828340-a7be-4af9-a441-eb102d2b7d25",
+          "gp_9430a0d4-20a5-4506-9039-da90541a028e"
+        ]
+      },
+      {
+        "cluster_id": "app_5",
+        "name_en": "Recharge, payment and package activation fail",
+        "name_ar": "فشل الشحن والدفع وتفعيل الباقة",
+        "post_count": 274,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 2.2,
+        "example_post_ids": [
+          "gp_540fb0a1-eafa-4f70-8e88-7914979976d9",
+          "gp_eb36ce9c-29fd-4df6-9ba9-934b4ba5b305",
+          "as_14314230254"
+        ]
+      },
+      {
+        "cluster_id": "app_6",
+        "name_en": "General complaint: app is bad",
+        "name_ar": "تقييم عام: التطبيق سيء وفاشل",
+        "post_count": 244,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 2.5,
+        "example_post_ids": [
+          "as_14849689464",
+          "gp_31d1af9a-8799-4731-b5c5-00278b1cce99",
+          "as_14800016818"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "as_14697504635",
+      "gp_565f2d39-c5b8-4bca-a6cc-cbc65d0f5ed2",
+      "gp_0f1b342f-8688-41c7-8e38-969a9dce90dc",
+      "gp_c37371c3-2e8c-441a-ba8e-74cc5e00b2dd",
+      "gp_6a7f65cc-9f9f-41c0-8f23-a21f1017fe43",
+      "gp_3c6998ff-a8cf-4887-a04f-4905799c4f3c"
+    ],
+    "silent_customers": null
+  },
+  {
+    "id": "p_customer_service",
+    "name_ar": "سوء خدمة العملاء وعدم حل المشاكل",
+    "name_en": "Poor customer service, unresolved issues",
+    "root_cause": "customer_service",
+    "post_count": 790,
+    "trend_pct": 110.0,
+    "switch_intent_pct": 7.7,
+    "level": "spike",
+    "spike": true,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 3
+      },
+      {
+        "date": "2026-11-08",
+        "count": 3
+      },
+      {
+        "date": "2026-11-09",
+        "count": 4
+      },
+      {
+        "date": "2026-11-10",
+        "count": 2
+      },
+      {
+        "date": "2026-11-11",
+        "count": 5
+      },
+      {
+        "date": "2026-11-12",
+        "count": 1
+      },
+      {
+        "date": "2026-11-13",
+        "count": 2
+      },
+      {
+        "date": "2026-11-14",
+        "count": 0
+      },
+      {
+        "date": "2026-11-15",
+        "count": 2
+      },
+      {
+        "date": "2026-11-16",
+        "count": 1
+      },
+      {
+        "date": "2026-11-17",
+        "count": 0
+      },
+      {
+        "date": "2026-11-18",
+        "count": 1
+      },
+      {
+        "date": "2026-11-19",
+        "count": 1
+      },
+      {
+        "date": "2026-11-20",
+        "count": 4
+      },
+      {
+        "date": "2026-11-21",
+        "count": 0
+      },
+      {
+        "date": "2026-11-22",
+        "count": 2
+      },
+      {
+        "date": "2026-11-23",
+        "count": 1
+      },
+      {
+        "date": "2026-11-24",
+        "count": 2
+      },
+      {
+        "date": "2026-11-25",
+        "count": 1
+      },
+      {
+        "date": "2026-11-26",
+        "count": 1
+      },
+      {
+        "date": "2026-11-27",
+        "count": 2
+      },
+      {
+        "date": "2026-11-28",
+        "count": 2
+      },
+      {
+        "date": "2026-11-29",
+        "count": 1
+      },
+      {
+        "date": "2026-11-30",
+        "count": 3
+      },
+      {
+        "date": "2026-12-01",
+        "count": 6
+      },
+      {
+        "date": "2026-12-02",
+        "count": 3
+      },
+      {
+        "date": "2026-12-03",
+        "count": 4
+      },
+      {
+        "date": "2026-12-04",
+        "count": 3
+      },
+      {
+        "date": "2026-12-05",
+        "count": 2
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "customer_service_0",
+        "name_en": "Bad app and support service",
+        "name_ar": "خدمة عملاء وتطبيق سيئان",
+        "post_count": 186,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 9.1,
+        "example_post_ids": [
+          "gp_7c985e02-feca-4acf-931a-cc98bf4815dd",
+          "gp_a08cdff9-38c3-400b-bc52-e4b22bf7f323",
+          "as_14848390292"
+        ]
+      },
+      {
+        "cluster_id": "customer_service_1",
+        "name_en": "Internet drops, support gives no fix",
+        "name_ar": "انقطاع النت وخدمة العملاء ما تحل",
+        "post_count": 181,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 5.5,
+        "example_post_ids": [
+          "gp_8370832c-a260-47ee-9dc0-3328d587edba",
+          "x_2129234761780719937",
+          "gp_c162814f-3199-4d02-8df5-0c6639664581"
+        ]
+      },
+      {
+        "cluster_id": "customer_service_2",
+        "name_en": "Private messages sent, no solution",
+        "name_ar": "تواصل بالخاص بدون حل",
+        "post_count": 172,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 3.5,
+        "example_post_ids": [
+          "x_2129223171542753772",
+          "x_2129495019371266066",
+          "x_2129507606213370189"
+        ]
+      },
+      {
+        "cluster_id": "customer_service_3",
+        "name_en": "No reply, complaint left unresolved",
+        "name_ar": "عدم الرد وتأخر حل الشكوى",
+        "post_count": 85,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 5.9,
+        "example_post_ids": [
+          "x_2129573551187337674",
+          "x_2129553164471042175",
+          "x_2129570413491745243"
+        ]
+      },
+      {
+        "cluster_id": "customer_service_4",
+        "name_en": "Scripted replies, complaints unresolved",
+        "name_ar": "ردود نمطية كاذبة وشكوى بدون حل",
+        "post_count": 72,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 23.6,
+        "example_post_ids": [
+          "x_2129586065459560867",
+          "x_2129590582762783010",
+          "x_2129586130941047045"
+        ]
+      },
+      {
+        "cluster_id": "customer_service_5",
+        "name_en": "No activation code after eSIM switch",
+        "name_ar": "كود التفعيل لا يصل بعد الشريحة المدمجة",
+        "post_count": 53,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 11.3,
+        "example_post_ids": [
+          "x_2129554414679572925",
+          "x_2129554275642626358",
+          "x_2129553746795299067"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "gp_7c985e02-feca-4acf-931a-cc98bf4815dd",
+      "gp_a08cdff9-38c3-400b-bc52-e4b22bf7f323",
+      "gp_8370832c-a260-47ee-9dc0-3328d587edba",
+      "x_2129234761780719937",
+      "x_2129223171542753772",
+      "x_2129495019371266066"
+    ],
+    "silent_customers": null
+  },
+  {
+    "id": "p_pricing",
+    "name_ar": "أسعار الباقات مرتفعة وفواتير أعلى من المتفق عليه",
+    "name_en": "High package prices and inflated bills",
+    "root_cause": "pricing",
+    "post_count": 525,
+    "trend_pct": null,
+    "switch_intent_pct": 4.4,
+    "level": "normal",
+    "spike": false,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 2
+      },
+      {
+        "date": "2026-11-08",
+        "count": 2
+      },
+      {
+        "date": "2026-11-09",
+        "count": 4
+      },
+      {
+        "date": "2026-11-10",
+        "count": 3
+      },
+      {
+        "date": "2026-11-11",
+        "count": 0
+      },
+      {
+        "date": "2026-11-12",
+        "count": 1
+      },
+      {
+        "date": "2026-11-13",
+        "count": 1
+      },
+      {
+        "date": "2026-11-14",
+        "count": 1
+      },
+      {
+        "date": "2026-11-15",
+        "count": 1
+      },
+      {
+        "date": "2026-11-16",
+        "count": 1
+      },
+      {
+        "date": "2026-11-17",
+        "count": 1
+      },
+      {
+        "date": "2026-11-18",
+        "count": 1
+      },
+      {
+        "date": "2026-11-19",
+        "count": 2
+      },
+      {
+        "date": "2026-11-20",
+        "count": 5
+      },
+      {
+        "date": "2026-11-21",
+        "count": 1
+      },
+      {
+        "date": "2026-11-22",
+        "count": 2
+      },
+      {
+        "date": "2026-11-23",
+        "count": 0
+      },
+      {
+        "date": "2026-11-24",
+        "count": 4
+      },
+      {
+        "date": "2026-11-25",
+        "count": 1
+      },
+      {
+        "date": "2026-11-26",
+        "count": 0
+      },
+      {
+        "date": "2026-11-27",
+        "count": 1
+      },
+      {
+        "date": "2026-11-28",
+        "count": 0
+      },
+      {
+        "date": "2026-11-29",
+        "count": 2
+      },
+      {
+        "date": "2026-11-30",
+        "count": 2
+      },
+      {
+        "date": "2026-12-01",
+        "count": 2
+      },
+      {
+        "date": "2026-12-02",
+        "count": 0
+      },
+      {
+        "date": "2026-12-03",
+        "count": 2
+      },
+      {
+        "date": "2026-12-04",
+        "count": 2
+      },
+      {
+        "date": "2026-12-05",
+        "count": 2
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "pricing_0",
+        "name_en": "Pricey packages, bills above advertised price",
+        "name_ar": "باقات غالية وفواتير فوق السعر المعلن",
+        "post_count": 419,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 5.3,
+        "example_post_ids": [
+          "gp_1ecff28e-901a-4ce4-bbd3-f576f209fa76",
+          "x_2129234962398208032",
+          "as_9674183439"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "gp_1ecff28e-901a-4ce4-bbd3-f576f209fa76",
+      "x_2129234962398208032"
+    ],
+    "silent_customers": null
+  },
+  {
+    "id": "p_other",
+    "name_ar": "شكاوى عامة وخدمات متنوعة",
+    "name_en": "General dissatisfaction and miscellaneous service issues",
+    "root_cause": "other",
+    "post_count": 412,
+    "trend_pct": null,
+    "switch_intent_pct": 4.6,
+    "level": "normal",
+    "spike": false,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 3
+      },
+      {
+        "date": "2026-11-08",
+        "count": 0
+      },
+      {
+        "date": "2026-11-09",
+        "count": 0
+      },
+      {
+        "date": "2026-11-10",
+        "count": 0
+      },
+      {
+        "date": "2026-11-11",
+        "count": 0
+      },
+      {
+        "date": "2026-11-12",
+        "count": 0
+      },
+      {
+        "date": "2026-11-13",
+        "count": 1
+      },
+      {
+        "date": "2026-11-14",
+        "count": 1
+      },
+      {
+        "date": "2026-11-15",
+        "count": 0
+      },
+      {
+        "date": "2026-11-16",
+        "count": 1
+      },
+      {
+        "date": "2026-11-17",
+        "count": 1
+      },
+      {
+        "date": "2026-11-18",
+        "count": 0
+      },
+      {
+        "date": "2026-11-19",
+        "count": 1
+      },
+      {
+        "date": "2026-11-20",
+        "count": 0
+      },
+      {
+        "date": "2026-11-21",
+        "count": 0
+      },
+      {
+        "date": "2026-11-22",
+        "count": 0
+      },
+      {
+        "date": "2026-11-23",
+        "count": 0
+      },
+      {
+        "date": "2026-11-24",
+        "count": 0
+      },
+      {
+        "date": "2026-11-25",
+        "count": 0
+      },
+      {
+        "date": "2026-11-26",
+        "count": 0
+      },
+      {
+        "date": "2026-11-27",
+        "count": 0
+      },
+      {
+        "date": "2026-11-28",
+        "count": 0
+      },
+      {
+        "date": "2026-11-29",
+        "count": 0
+      },
+      {
+        "date": "2026-11-30",
+        "count": 2
+      },
+      {
+        "date": "2026-12-01",
+        "count": 2
+      },
+      {
+        "date": "2026-12-02",
+        "count": 0
+      },
+      {
+        "date": "2026-12-03",
+        "count": 1
+      },
+      {
+        "date": "2026-12-04",
+        "count": 1
+      },
+      {
+        "date": "2026-12-05",
+        "count": 0
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "other_1",
+        "name_en": "Router unlock code request unresolved",
+        "name_ar": "طلب كود فك تشفير الراوتر",
+        "post_count": 61,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 3.3,
+        "example_post_ids": [
+          "x_2129239406913425566",
+          "x_2129263939745644842",
+          "x_2129260394871156796"
+        ]
+      },
+      {
+        "cluster_id": "other_2",
+        "name_en": "Unannounced line cuts and forced contracts",
+        "name_ar": "فصل الخط وعقود مفروضة بدون إنذار",
+        "post_count": 43,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 14.0,
+        "example_post_ids": [
+          "gp_d69ff19c-dc21-4034-a089-7fcbf69c02e7",
+          "as_13823967662",
+          "as_7113911017"
+        ]
+      },
+      {
+        "cluster_id": "other_3",
+        "name_en": "Delayed phone delivery from online store",
+        "name_ar": "تأخر توصيل الجوال من المتجر",
+        "post_count": 43,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 4.7,
+        "example_post_ids": [
+          "x_2129552248309219795",
+          "x_2129591437679538338",
+          "x_2129553182019748101"
+        ]
+      },
+      {
+        "cluster_id": "other_5",
+        "name_en": "General bad service complaints",
+        "name_ar": "خدمة سيئة وأسوأ شركة اتصالات",
+        "post_count": 28,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "as_11318120312",
+          "as_10269333186",
+          "gp_4a4999e9-3776-4fbb-b88a-b01e6a18dd73"
+        ]
+      },
+      {
+        "cluster_id": "other_6",
+        "name_en": "Package and service activation failures",
+        "name_ar": "فشل تفعيل الباقات والخدمات",
+        "post_count": 27,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 14.8,
+        "example_post_ids": [
+          "gp_7b21ac0b-62e3-4909-b896-ff6d91825caf",
+          "x_2129565052982439950",
+          "x_2127687080407183677"
+        ]
+      },
+      {
+        "cluster_id": "other_8",
+        "name_en": "Accusations of fraud and scams",
+        "name_ar": "اتهامات بالنصب والاحتيال",
+        "post_count": 20,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "as_10673614639",
+          "yt_Ugz4oV8gh97xVBNwrsV4AaABAg",
+          "gp_84ae88bb-b5a9-4bcd-a590-8ae96e9f5c51"
+        ]
+      },
+      {
+        "cluster_id": "other_9",
+        "name_en": "Advice not to deal with operator",
+        "name_ar": "نصائح بعدم التعامل مع الشركة",
+        "post_count": 18,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "gp_aaeab427-cd41-4506-8414-1000a4263b6d",
+          "gp_2146533c-39d8-4354-8e56-1f938077d332",
+          "as_14849502008"
+        ]
+      },
+      {
+        "cluster_id": "other_10",
+        "name_en": "Bad experience and subscription regret",
+        "name_ar": "تجربة سيئة وندم على الاشتراك",
+        "post_count": 16,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 12.5,
+        "example_post_ids": [
+          "yt_UgxDMWD3dld8fZkwGfJ4AaABAg",
+          "yt_Ugzw_PgH4UlN4iBCICt4AaABAg",
+          "gp_fddf22bc-970c-4ab2-aca0-5c2cb4785eb4"
+        ]
+      },
+      {
+        "cluster_id": "other_11",
+        "name_en": "Yemen international calls missing from plan",
+        "name_ar": "اختفاء الاتصال الدولي لليمن من الباقة",
+        "post_count": 14,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "gp_41c45966-9505-455e-89cc-457cea4492fc",
+          "gp_94ada995-96a5-4726-bf87-10fc7c62e908",
+          "gp_0c5525ac-8bb8-4762-9099-ae914dd3fe9c"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "x_2129239406913425566",
+      "x_2129263939745644842",
+      "gp_d69ff19c-dc21-4034-a089-7fcbf69c02e7",
+      "as_13823967662",
+      "x_2129552248309219795",
+      "x_2129591437679538338"
+    ],
+    "silent_customers": null
+  },
+  {
+    "id": "p_coverage",
+    "name_ar": "ضعف التغطية وسوء الشبكة",
+    "name_en": "Weak coverage and poor network quality",
+    "root_cause": "coverage",
+    "post_count": 345,
+    "trend_pct": null,
+    "switch_intent_pct": 6.1,
+    "level": "normal",
+    "spike": false,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 0
+      },
+      {
+        "date": "2026-11-08",
+        "count": 1
+      },
+      {
+        "date": "2026-11-09",
+        "count": 1
+      },
+      {
+        "date": "2026-11-10",
+        "count": 1
+      },
+      {
+        "date": "2026-11-11",
+        "count": 0
+      },
+      {
+        "date": "2026-11-12",
+        "count": 0
+      },
+      {
+        "date": "2026-11-13",
+        "count": 3
+      },
+      {
+        "date": "2026-11-14",
+        "count": 0
+      },
+      {
+        "date": "2026-11-15",
+        "count": 1
+      },
+      {
+        "date": "2026-11-16",
+        "count": 2
+      },
+      {
+        "date": "2026-11-17",
+        "count": 1
+      },
+      {
+        "date": "2026-11-18",
+        "count": 1
+      },
+      {
+        "date": "2026-11-19",
+        "count": 1
+      },
+      {
+        "date": "2026-11-20",
+        "count": 1
+      },
+      {
+        "date": "2026-11-21",
+        "count": 0
+      },
+      {
+        "date": "2026-11-22",
+        "count": 1
+      },
+      {
+        "date": "2026-11-23",
+        "count": 0
+      },
+      {
+        "date": "2026-11-24",
+        "count": 1
+      },
+      {
+        "date": "2026-11-25",
+        "count": 0
+      },
+      {
+        "date": "2026-11-26",
+        "count": 0
+      },
+      {
+        "date": "2026-11-27",
+        "count": 0
+      },
+      {
+        "date": "2026-11-28",
+        "count": 1
+      },
+      {
+        "date": "2026-11-29",
+        "count": 1
+      },
+      {
+        "date": "2026-11-30",
+        "count": 1
+      },
+      {
+        "date": "2026-12-01",
+        "count": 1
+      },
+      {
+        "date": "2026-12-02",
+        "count": 0
+      },
+      {
+        "date": "2026-12-03",
+        "count": 1
+      },
+      {
+        "date": "2026-12-04",
+        "count": 1
+      },
+      {
+        "date": "2026-12-05",
+        "count": 1
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "coverage_0",
+        "name_en": "Slow, dropping internet despite complaints",
+        "name_ar": "إنترنت ضعيف ويقطع رغم الشكاوى",
+        "post_count": 88,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 15.9,
+        "example_post_ids": [
+          "yt_Ugw30g_nIv33P9LQ5Gd4AaABAg",
+          "gp_8370832c-a260-47ee-9dc0-3328d587edba",
+          "yt_UgyXlJgYGLYkg16qot14AaABAg"
+        ]
+      },
+      {
+        "cluster_id": "coverage_1",
+        "name_en": "Home internet outages, support unresponsive",
+        "name_ar": "انقطاع النت المنزلي والدعم لا يرد",
+        "post_count": 58,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 3.4,
+        "example_post_ids": [
+          "x_2128926819608883587",
+          "x_2127546522510532676",
+          "x_2127546872755585275"
+        ]
+      },
+      {
+        "cluster_id": "coverage_2",
+        "name_en": "Weak signal needing reinforcement",
+        "name_ar": "شبكة ضعيفة تحتاج تقوية",
+        "post_count": 46,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "yt_UgxxLFYCpOc5u2iMN994AaABAg",
+          "gp_764d67e5-7157-468a-9fca-3eb98906d032",
+          "gp_5b3afc2f-6f17-4eb4-9aac-849ebfbd2a91"
+        ]
+      },
+      {
+        "cluster_id": "coverage_4",
+        "name_en": "Requests for fiber in the neighborhood",
+        "name_ar": "طلب توفير الألياف في الحي",
+        "post_count": 41,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 2.4,
+        "example_post_ids": [
+          "yt_UgzA1uP1gM5wQeANizh4AaABAg",
+          "yt_Ugx74qFAhyGm57tbnV94AaABAg",
+          "yt_UgzwpAw2gvfONBwgrSJ4AaABAg"
+        ]
+      },
+      {
+        "cluster_id": "coverage_5",
+        "name_en": "Expand 4G before launching 5G",
+        "name_ar": "غطوا 4G قبل الجيل الخامس",
+        "post_count": 32,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 3.1,
+        "example_post_ids": [
+          "yt_UgwPx4BnIHWJfVzysft4AaABAg",
+          "yt_UgyfQ-akbrsf6EClKYV4AaABAg",
+          "yt_UgyO0TemlzZlmvN2UXV4AaABAg"
+        ]
+      },
+      {
+        "cluster_id": "coverage_6",
+        "name_en": "Network or fiber outage not fixed",
+        "name_ar": "عطل وانقطاع الشبكة أو الفايبر",
+        "post_count": 19,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "x_2129297403740123624",
+          "x_2128940811882488256",
+          "x_2129510548257771874"
+        ]
+      },
+      {
+        "cluster_id": "coverage_7",
+        "name_en": "Generally poor network experience",
+        "name_ar": "شبكة سيئة وتجربة سيئة عامة",
+        "post_count": 17,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "gp_7636cc71-3ac4-427d-bbed-c332de3542ca",
+          "gp_c65b5fd8-f236-4d3d-9f45-7e77c880ab31",
+          "gp_e7b81267-37d6-42e4-9679-bd3446d72068"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "yt_Ugw30g_nIv33P9LQ5Gd4AaABAg",
+      "gp_8370832c-a260-47ee-9dc0-3328d587edba",
+      "x_2128926819608883587",
+      "x_2127546522510532676",
+      "yt_UgxxLFYCpOc5u2iMN994AaABAg",
+      "gp_764d67e5-7157-468a-9fca-3eb98906d032"
+    ],
+    "silent_customers": null
+  },
+  {
+    "id": "p_speed",
+    "name_ar": "بطء الإنترنت وضعف السرعة",
+    "name_en": "Slow internet and weak speed",
+    "root_cause": "speed",
+    "post_count": 338,
+    "trend_pct": null,
+    "switch_intent_pct": 7.4,
+    "level": "normal",
+    "spike": false,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 2
+      },
+      {
+        "date": "2026-11-08",
+        "count": 0
+      },
+      {
+        "date": "2026-11-09",
+        "count": 1
+      },
+      {
+        "date": "2026-11-10",
+        "count": 0
+      },
+      {
+        "date": "2026-11-11",
+        "count": 1
+      },
+      {
+        "date": "2026-11-12",
+        "count": 0
+      },
+      {
+        "date": "2026-11-13",
+        "count": 0
+      },
+      {
+        "date": "2026-11-14",
+        "count": 0
+      },
+      {
+        "date": "2026-11-15",
+        "count": 1
+      },
+      {
+        "date": "2026-11-16",
+        "count": 1
+      },
+      {
+        "date": "2026-11-17",
+        "count": 2
+      },
+      {
+        "date": "2026-11-18",
+        "count": 0
+      },
+      {
+        "date": "2026-11-19",
+        "count": 1
+      },
+      {
+        "date": "2026-11-20",
+        "count": 0
+      },
+      {
+        "date": "2026-11-21",
+        "count": 0
+      },
+      {
+        "date": "2026-11-22",
+        "count": 0
+      },
+      {
+        "date": "2026-11-23",
+        "count": 0
+      },
+      {
+        "date": "2026-11-24",
+        "count": 1
+      },
+      {
+        "date": "2026-11-25",
+        "count": 0
+      },
+      {
+        "date": "2026-11-26",
+        "count": 2
+      },
+      {
+        "date": "2026-11-27",
+        "count": 1
+      },
+      {
+        "date": "2026-11-28",
+        "count": 0
+      },
+      {
+        "date": "2026-11-29",
+        "count": 0
+      },
+      {
+        "date": "2026-11-30",
+        "count": 0
+      },
+      {
+        "date": "2026-12-01",
+        "count": 1
+      },
+      {
+        "date": "2026-12-02",
+        "count": 1
+      },
+      {
+        "date": "2026-12-03",
+        "count": 1
+      },
+      {
+        "date": "2026-12-04",
+        "count": 1
+      },
+      {
+        "date": "2026-12-05",
+        "count": 0
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "speed_0",
+        "name_en": "Weak internet and poor app",
+        "name_ar": "النت ضعيف والتطبيق سيء",
+        "post_count": 109,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 2.8,
+        "example_post_ids": [
+          "gp_22105ee7-4180-47d9-b6a0-742c8881467e",
+          "yt_UgwmWSRMLpEInjvgsZB4AaABAg",
+          "gp_c354a1a8-ddb2-4d75-a85d-c6431f2a1dee"
+        ]
+      },
+      {
+        "cluster_id": "speed_1",
+        "name_en": "5G speed far below promises",
+        "name_ar": "سرعة 5G أضعف من الوعود",
+        "post_count": 83,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 9.6,
+        "example_post_ids": [
+          "yt_UgzYu5301MKx_JNsX_t4AaABAg",
+          "yt_UgxJstW0qwb9ZYKUBNF4AaABAg",
+          "yt_UgznO1IzwQuwwpjF3l54AaABAg"
+        ]
+      },
+      {
+        "cluster_id": "speed_2",
+        "name_en": "Frequent drops and 5G lag",
+        "name_ar": "انقطاع النت وتعليق الفايف جي",
+        "post_count": 46,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 4.3,
+        "example_post_ids": [
+          "yt_UgxxX-anjorinAC5bcZ4AaABAg",
+          "yt_Ugzgl9iI0GcUici1GrN4AaABAg",
+          "yt_UgzcgxvENehXQBbQmk14AaABAg"
+        ]
+      },
+      {
+        "cluster_id": "speed_3",
+        "name_en": "Bad network and weak support",
+        "name_ar": "شبكة سيئة وخدمة عملاء ضعيفة",
+        "post_count": 44,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 15.9,
+        "example_post_ids": [
+          "gp_45b6accd-349c-4114-bfda-113b85e8d768",
+          "gp_7079df75-774d-4879-a6b6-cda06e9227fc",
+          "gp_ba85a1dc-ccd2-46ed-b12c-e84b21379d51"
+        ]
+      },
+      {
+        "cluster_id": "speed_4",
+        "name_en": "Paying for plans, getting slow speeds",
+        "name_ar": "دفع باقات وسرعة أقل من المتوقع",
+        "post_count": 35,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 14.3,
+        "example_post_ids": [
+          "x_2128921692357456378",
+          "x_2129173649345355805",
+          "x_2128601100756332901"
+        ]
+      },
+      {
+        "cluster_id": "speed_5",
+        "name_en": "Requests to improve internet quality",
+        "name_ar": "طلب تحسين جودة الإنترنت",
+        "post_count": 21,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "gp_e71f337a-9451-450f-8052-05f57fe35885",
+          "as_14856262237",
+          "gp_5dda000e-247a-453a-9a8f-e7cf7528a3f4"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "gp_22105ee7-4180-47d9-b6a0-742c8881467e",
+      "yt_UgwmWSRMLpEInjvgsZB4AaABAg",
+      "yt_UgzYu5301MKx_JNsX_t4AaABAg",
+      "yt_UgxJstW0qwb9ZYKUBNF4AaABAg",
+      "yt_UgxxX-anjorinAC5bcZ4AaABAg",
+      "yt_Ugzgl9iI0GcUici1GrN4AaABAg"
+    ],
+    "silent_customers": null
+  },
+  {
+    "id": "p_billing",
+    "name_ar": "مشاكل الفواتير والشحن والدفع",
+    "name_en": "Billing, recharge and payment problems",
+    "root_cause": "billing",
+    "post_count": 308,
+    "trend_pct": null,
+    "switch_intent_pct": 6.2,
+    "level": "normal",
+    "spike": false,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 1
+      },
+      {
+        "date": "2026-11-08",
+        "count": 2
+      },
+      {
+        "date": "2026-11-09",
+        "count": 1
+      },
+      {
+        "date": "2026-11-10",
+        "count": 0
+      },
+      {
+        "date": "2026-11-11",
+        "count": 3
+      },
+      {
+        "date": "2026-11-12",
+        "count": 0
+      },
+      {
+        "date": "2026-11-13",
+        "count": 2
+      },
+      {
+        "date": "2026-11-14",
+        "count": 1
+      },
+      {
+        "date": "2026-11-15",
+        "count": 0
+      },
+      {
+        "date": "2026-11-16",
+        "count": 0
+      },
+      {
+        "date": "2026-11-17",
+        "count": 1
+      },
+      {
+        "date": "2026-11-18",
+        "count": 0
+      },
+      {
+        "date": "2026-11-19",
+        "count": 0
+      },
+      {
+        "date": "2026-11-20",
+        "count": 2
+      },
+      {
+        "date": "2026-11-21",
+        "count": 2
+      },
+      {
+        "date": "2026-11-22",
+        "count": 1
+      },
+      {
+        "date": "2026-11-23",
+        "count": 1
+      },
+      {
+        "date": "2026-11-24",
+        "count": 0
+      },
+      {
+        "date": "2026-11-25",
+        "count": 1
+      },
+      {
+        "date": "2026-11-26",
+        "count": 0
+      },
+      {
+        "date": "2026-11-27",
+        "count": 1
+      },
+      {
+        "date": "2026-11-28",
+        "count": 0
+      },
+      {
+        "date": "2026-11-29",
+        "count": 0
+      },
+      {
+        "date": "2026-11-30",
+        "count": 1
+      },
+      {
+        "date": "2026-12-01",
+        "count": 2
+      },
+      {
+        "date": "2026-12-02",
+        "count": 1
+      },
+      {
+        "date": "2026-12-03",
+        "count": 2
+      },
+      {
+        "date": "2026-12-04",
+        "count": 3
+      },
+      {
+        "date": "2026-12-05",
+        "count": 1
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "billing_0",
+        "name_en": "App glitches during payment and recharge",
+        "name_ar": "التطبيق يعلق والدفع ما يكتمل",
+        "post_count": 76,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 9.2,
+        "example_post_ids": [
+          "gp_0f1b342f-8688-41c7-8e38-969a9dce90dc",
+          "gp_0e3ef6da-3f62-4fee-9bc0-52475aa2eeb1",
+          "gp_d69ff19c-dc21-4034-a089-7fcbf69c02e7"
+        ]
+      },
+      {
+        "cluster_id": "billing_1",
+        "name_en": "Recharged balance not credited",
+        "name_ar": "شحنت الرصيد وما انضاف",
+        "post_count": 57,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 1.8,
+        "example_post_ids": [
+          "as_14861887582",
+          "gp_700fce79-116c-48e2-8654-94d206ae6cdd",
+          "x_2129530288661287176"
+        ]
+      },
+      {
+        "cluster_id": "billing_2",
+        "name_en": "Charged money or bills without service",
+        "name_ar": "خصم فلوس وفواتير بدون خدمة",
+        "post_count": 39,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 5.1,
+        "example_post_ids": [
+          "gp_b6b02ec2-11fa-4c8f-add1-9f1e9a2777c6",
+          "as_11244581725",
+          "gp_217d0d43-ec0b-469b-8389-bb8e0ada7fe5"
+        ]
+      },
+      {
+        "cluster_id": "billing_3",
+        "name_en": "Bill higher than agreed amount",
+        "name_ar": "الفاتورة أعلى من المتفق عليه",
+        "post_count": 30,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 6.7,
+        "example_post_ids": [
+          "x_2129568787888513217",
+          "x_2129289265007722526",
+          "x_2129224639297556534"
+        ]
+      },
+      {
+        "cluster_id": "billing_4",
+        "name_en": "Paid but bill still shows due",
+        "name_ar": "سددت والفاتورة تطلع غير مسددة",
+        "post_count": 23,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 13.0,
+        "example_post_ids": [
+          "x_2129583870810943488",
+          "x_2129587213432406334",
+          "x_2129541509632368949"
+        ]
+      },
+      {
+        "cluster_id": "billing_5",
+        "name_en": "Delayed bill update after payment",
+        "name_ar": "تأخر تحديث الفاتورة بعد السداد",
+        "post_count": 22,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 4.5,
+        "example_post_ids": [
+          "as_14871574505",
+          "as_14497473761",
+          "yt_UgwKwcXySxg3q3KEcAp4AaABAg"
+        ]
+      },
+      {
+        "cluster_id": "billing_6",
+        "name_en": "Bill payment, router and refund complaints",
+        "name_ar": "شكاوى سداد الفواتير والراوتر",
+        "post_count": 17,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 0.0,
+        "example_post_ids": [
+          "x_2129249522098577508",
+          "x_2129360424529170742",
+          "x_2129510548257771874"
+        ]
+      },
+      {
+        "cluster_id": "billing_7",
+        "name_en": "Money taken but package not activated",
+        "name_ar": "خصم مبلغ وما تفعلت الباقة",
+        "post_count": 16,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 6.2,
+        "example_post_ids": [
+          "yt_UgwhCNBSV-msJ4jO_uF4AaABAg",
+          "yt_Ugyh-I_3SWgfkMvd18F4AaABAg",
+          "gp_dde894b0-e763-4696-b88b-4a918d81aec8"
+        ]
+      },
+      {
+        "cluster_id": "billing_8",
+        "name_en": "Bank payment deducted, package not activated",
+        "name_ar": "خصم المبلغ من البنك والباقة ما تفعلت",
+        "post_count": 15,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 6.7,
+        "example_post_ids": [
+          "x_2128469411099279414",
+          "x_2128119108491202675",
+          "x_2127636747701965087"
+        ]
+      },
+      {
+        "cluster_id": "billing_9",
+        "name_en": "Internet cut despite paid bill",
+        "name_ar": "النت مقطوع رغم سداد الفاتورة",
+        "post_count": 13,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 7.7,
+        "example_post_ids": [
+          "x_2128070212490539119",
+          "x_2127299464671141998",
+          "x_2128601267589267681"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "gp_0f1b342f-8688-41c7-8e38-969a9dce90dc",
+      "gp_0e3ef6da-3f62-4fee-9bc0-52475aa2eeb1",
+      "as_14861887582",
+      "gp_700fce79-116c-48e2-8654-94d206ae6cdd",
+      "gp_b6b02ec2-11fa-4c8f-add1-9f1e9a2777c6",
+      "as_11244581725"
+    ],
+    "silent_customers": null
+  },
+  {
+    "id": "p_sim_esim",
+    "name_ar": "مشاكل تفعيل الشريحة والشريحة المدمجة",
+    "name_en": "SIM and eSIM activation problems",
+    "root_cause": "sim_esim",
+    "post_count": 244,
+    "trend_pct": null,
+    "switch_intent_pct": 8.2,
+    "level": "normal",
+    "spike": false,
+    "daily_counts": [
+      {
+        "date": "2026-11-07",
+        "count": 0
+      },
+      {
+        "date": "2026-11-08",
+        "count": 0
+      },
+      {
+        "date": "2026-11-09",
+        "count": 2
+      },
+      {
+        "date": "2026-11-10",
+        "count": 0
+      },
+      {
+        "date": "2026-11-11",
+        "count": 0
+      },
+      {
+        "date": "2026-11-12",
+        "count": 0
+      },
+      {
+        "date": "2026-11-13",
+        "count": 1
+      },
+      {
+        "date": "2026-11-14",
+        "count": 1
+      },
+      {
+        "date": "2026-11-15",
+        "count": 0
+      },
+      {
+        "date": "2026-11-16",
+        "count": 1
+      },
+      {
+        "date": "2026-11-17",
+        "count": 1
+      },
+      {
+        "date": "2026-11-18",
+        "count": 1
+      },
+      {
+        "date": "2026-11-19",
+        "count": 0
+      },
+      {
+        "date": "2026-11-20",
+        "count": 2
+      },
+      {
+        "date": "2026-11-21",
+        "count": 0
+      },
+      {
+        "date": "2026-11-22",
+        "count": 0
+      },
+      {
+        "date": "2026-11-23",
+        "count": 0
+      },
+      {
+        "date": "2026-11-24",
+        "count": 0
+      },
+      {
+        "date": "2026-11-25",
+        "count": 0
+      },
+      {
+        "date": "2026-11-26",
+        "count": 0
+      },
+      {
+        "date": "2026-11-27",
+        "count": 0
+      },
+      {
+        "date": "2026-11-28",
+        "count": 0
+      },
+      {
+        "date": "2026-11-29",
+        "count": 0
+      },
+      {
+        "date": "2026-11-30",
+        "count": 1
+      },
+      {
+        "date": "2026-12-01",
+        "count": 1
+      },
+      {
+        "date": "2026-12-02",
+        "count": 0
+      },
+      {
+        "date": "2026-12-03",
+        "count": 1
+      },
+      {
+        "date": "2026-12-04",
+        "count": 0
+      },
+      {
+        "date": "2026-12-05",
+        "count": 0
+      },
+      {
+        "date": "2026-12-06",
+        "count": 0
+      }
+    ],
+    "sub_causes": [
+      {
+        "cluster_id": "sim_esim_0",
+        "name_en": "New SIM not working after purchase",
+        "name_ar": "شريحة جديدة لا تعمل بعد الشراء",
+        "post_count": 155,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 8.4,
+        "example_post_ids": [
+          "as_11863965998",
+          "x_2129380128149102619",
+          "as_8315058222"
+        ]
+      },
+      {
+        "cluster_id": "sim_esim_2",
+        "name_en": "eSIM activation and verification code missing",
+        "name_ar": "كود التفعيل والتحقق لا يصل",
+        "post_count": 29,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 20.7,
+        "example_post_ids": [
+          "x_2129554887197212993",
+          "x_2129554414679572925",
+          "x_2129554447764262996"
+        ]
+      },
+      {
+        "cluster_id": "sim_esim_3",
+        "name_en": "eSIM QR code not received",
+        "name_ar": "باركود الشريحة المدمجة لم يصل",
+        "post_count": 14,
+        "level": "normal",
+        "trend_pct": null,
+        "switch_intent_pct": 7.1,
+        "example_post_ids": [
+          "x_2129589095857098903",
+          "x_2129580541540462716",
+          "x_2129573959972593735"
+        ]
+      }
+    ],
+    "segments": {},
+    "example_post_ids": [
+      "as_11863965998",
+      "x_2129380128149102619",
+      "x_2129554887197212993",
+      "x_2129554414679572925",
+      "x_2129589095857098903",
+      "x_2129580541540462716"
+    ],
+    "silent_customers": null
+  }
+]
