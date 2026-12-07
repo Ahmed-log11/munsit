@@ -56,7 +56,7 @@ function TracePanel({ events, live }) {
         <h2 className="text-body font-semibold text-on-accent">{t("agents.trace_title")}</h2>
         {live && <span className="flex items-center gap-2 text-caption text-on-band-muted"><Dot size={6} pulse />{t("agents.streaming")}</span>}
       </header>
-      <ol dir="ltr" className="flex-1 overflow-y-auto font-mono text-[13px] leading-6 space-y-1">
+      <ol dir="ltr" className="flex-1 overflow-y-auto font-mono text-label leading-6 space-y-1">
         {events.map((e, i) => (
           <li key={i} className="break-words">
             <span className="text-chart-300">{time(e.ts)}</span>{"  "}
@@ -148,7 +148,7 @@ export default function Agents() {
               <MessageRow agent="coordinator" tone="coordinator">
                 <h3 className="text-body font-semibold text-ink mb-1">{t("agent.coordinator")}</h3>
                 <p dir="auto" className="text-body text-ink-2">{routedEvent.message.replace(/^Routing to [^:]*:\s*/, "")}</p>
-                <p className="mt-1 font-mono text-[13px] text-ink-3" dir="ltr">routed: {routed.join(" · ")}</p>
+                <p className="mt-1 font-mono text-label text-ink-3" dir="ltr">routed: {routed.join(" · ")}</p>
               </MessageRow>
             )}
             {talk.map((e, i) => {
@@ -175,7 +175,7 @@ export default function Agents() {
                     {cost != null && <span className="text-caption text-ink-3 num">{t("agents.cost", { n: cost })}</span>}
                   </div>
                   <p dir="auto" className="text-body text-ink-2">{text}</p>
-                  {used.length > 0 && <p className="mt-1 font-mono text-[13px] text-ink-3" dir="ltr">used: {used.join(" · ")}</p>}
+                  {used.length > 0 && <p className="mt-1 font-mono text-label text-ink-3" dir="ltr">used: {used.join(" · ")}</p>}
                 </MessageRow>
               );
             })}

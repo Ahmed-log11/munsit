@@ -96,7 +96,7 @@ function HowItWorks() {
           return (
             <li key={s} className={`rounded-xl border p-6 min-h-[200px] ${last ? "bg-accent border-accent text-on-accent" : "bg-surface border-line"}`}>
               <span className={`grid place-items-center size-10 rounded-md text-body font-semibold num ${last ? "bg-surface text-link" : "bg-tint-2 text-on-tint"}`}>{i + 1}</span>
-              <h3 className="mt-6 text-[19px] leading-7 font-semibold">{t(`landing.step.${s}.title`)}</h3>
+              <h3 className="mt-6 text-h3 font-semibold">{t(`landing.step.${s}.title`)}</h3>
               <p className={`mt-3 text-body ${last ? "text-on-band-muted" : "text-ink-3"}`}>{t(`landing.step.${s}.body`)}</p>
             </li>
           );
@@ -115,7 +115,7 @@ function Teams() {
         {TEAMS.map((d) => (
           <div key={d} className="rounded-xl bg-surface border border-line p-6 min-h-[140px]">
             <span aria-hidden className="block w-8 h-1 rounded-full bg-accent" />
-            <h3 className="mt-5 text-[19px] leading-7 font-semibold">{t(`landing.team.${d}.title`)}</h3>
+            <h3 className="mt-5 text-h3 font-semibold">{t(`landing.team.${d}.title`)}</h3>
             <p className="mt-2 text-body text-ink-2">{t(`landing.team.${d}.body`)}</p>
           </div>
         ))}

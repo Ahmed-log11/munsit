@@ -24,11 +24,11 @@ function AskCard() {
   return (
     <section className="bg-surface border border-tint-border rounded-2xl p-6 flex flex-col gap-3">
       <form className="flex items-center gap-4" onSubmit={(e) => { e.preventDefault(); go(q); }}>
-        <LogoEar size={48} />
-        <div className="flex-1 min-w-0 flex items-center gap-2 bg-bg border-[1.5px] border-accent rounded-lg ps-6 pe-3 py-3">
-          <input value={q} onChange={(e) => setQ(e.target.value)} dir="auto" placeholder={t("radar.ask_placeholder")}
+        <span className="max-sm:hidden"><LogoEar size={48} /></span>
+        <div className="flex-1 min-w-0 flex items-center gap-2 bg-bg border-[1.5px] border-accent rounded-lg ps-4 sm:ps-6 pe-3 py-3">
+          <input value={q} onChange={(e) => setQ(e.target.value)} dir={q ? "auto" : undefined} placeholder={t("radar.ask_placeholder")}
             aria-label={t("radar.ask_title")}
-            className="flex-1 min-w-0 bg-transparent text-lead text-ink placeholder:text-ink-3 outline-none" />
+            className="flex-1 min-w-0 bg-transparent text-body sm:text-lead text-ink placeholder:text-ink-3 outline-none" />
           <button type="submit" aria-label={t("radar.ask_button")} disabled={!q.trim()}
             className="size-12 grid place-items-center rounded-md bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-40 shrink-0">
             <SendIcon />
@@ -81,13 +81,13 @@ function LiveRadar({ problems, focus, quotes }) {
         })}
       </svg>
       {pos.map(({ p, x, y, r }) => (p.level === "spike" ? (
-        <Link key={p.id} to={`/problems/${p.id}`} className="absolute bg-spike text-on-accent rounded-md px-3 py-2 flex flex-col gap-1 max-w-[46%] z-10 shadow-lg"
-          style={{ left: toPct(Math.min(x + r + 14, size - 200)), top: toPct(Math.max(y - r - 50, 4)) }}>
-          <span className="text-label font-semibold" dir="auto">{pick(p, "name")} · {t("radar.may_leave", { n: pct(p.switch_intent_pct) })}</span>
-          <span className="text-caption">▲ {p.trend_pct != null ? `${signedPct(p.trend_pct)} · ` : ""}{t("radar.spiking_now")}</span>
+        <Link key={p.id} to={`/problems/${p.id}`} className="absolute bg-spike text-on-accent rounded-md px-3 py-2 max-sm:px-2 max-sm:py-1 flex flex-col gap-1 max-w-[46%] z-10 shadow-lg"
+          style={{ left: toPct(Math.min(x + r + 14, size * 0.54)), top: toPct(Math.max(y - r - 50, 4)) }}>
+          <span className="text-label font-semibold max-sm:text-caption max-sm:truncate" dir="auto">{pick(p, "name")}<span className="max-sm:hidden"> · {t("radar.may_leave", { n: pct(p.switch_intent_pct) })}</span></span>
+          <span className="text-caption max-sm:hidden">▲ {p.trend_pct != null ? `${signedPct(p.trend_pct)} · ` : ""}{t("radar.spiking_now")}</span>
         </Link>
       ) : (
-        <span key={p.id} className="absolute text-caption text-on-band-muted whitespace-nowrap truncate max-w-[26%] pointer-events-none" dir="auto"
+        <span key={p.id} className="absolute text-caption text-on-band-muted whitespace-nowrap truncate max-w-[26%] pointer-events-none rounded px-1 bg-band-deep/70 max-sm:hidden" dir="auto"
           style={x > size * 0.55 ? { right: toPct(size - x + r + 6), top: toPct(y - 8) } : { left: toPct(x + r + 6), top: toPct(y - 8) }}>
           {pct(p.switch_intent_pct)} · {pick(p, "short") || pick(p, "name")}
         </span>

@@ -107,10 +107,10 @@ function DecisionCard({ card, highlight, onDecided }) {
           <h3 className="text-label font-semibold text-ink-3 uppercase mb-2">{t("decision.actions", { n: c.actions?.length || 0 })}</h3>
           <ul className="flex flex-col divide-y divide-line border border-line rounded-lg">
             {(c.actions || []).map((a, i) => (
-              <li key={i} className="flex items-center gap-3 px-4 py-3">
+              <li key={i} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
                 <AgentAvatar agent={a.department} size={32} />
                 <p dir="auto" className="flex-1 min-w-0 text-small text-ink">{pick(a, "action")}</p>
-                <span className="num text-caption text-ink-3 shrink-0">{t("decision.cost_per_user", { n: a.cost_per_user })}</span>
+                <span className="num text-caption text-ink-3 shrink-0 max-sm:basis-full max-sm:ps-11">{t("decision.cost_per_user", { n: a.cost_per_user })}</span>
               </li>
             ))}
           </ul>

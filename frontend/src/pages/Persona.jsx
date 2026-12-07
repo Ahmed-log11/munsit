@@ -73,7 +73,7 @@ export default function Persona() {
   const who = t(`segment.${segment}`);
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-4 mb-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 mb-6 max-w-[920px]">
         <div className="flex flex-col gap-1 min-w-0">
           <h1 className="text-h1 font-bold text-ink">{t("persona.title")}</h1>
           <p className="text-body text-ink-3">

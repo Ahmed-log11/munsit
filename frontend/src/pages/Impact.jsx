@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { ImpactChart } from "../components/charts.jsx";
 import { LogoEar } from "../components/icons.jsx";
-import { Arrow, Button, Chip, ErrorState, Spinner } from "../components/ui.jsx";
+import { Arrow, BackArrow, Button, Chip, ErrorState, Spinner } from "../components/ui.jsx";
 import { useT } from "../i18n/index.jsx";
 import { longDate, num } from "../lib/format.js";
 import { useApi } from "../lib/useApi.js";
@@ -82,7 +82,7 @@ export default function Impact() {
             </div>
           )}
           {approved && <Button variant="secondary" to="/phone/c_0001">{t("decision.see_phone")}</Button>}
-          <Link to="/radar" className="text-small font-semibold text-link hover:underline">{t("impact.back_radar")} <Arrow /></Link>
+          <Link to="/radar" className="inline-flex items-center gap-2 text-small font-semibold text-link hover:underline"><BackArrow /> {t("impact.back_radar")}</Link>
         </section>
       </div>
     </>

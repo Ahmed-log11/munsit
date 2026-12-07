@@ -52,11 +52,11 @@ export default function Ask() {
       </header>
 
       <form className="flex flex-wrap gap-3 mb-6 items-center" onSubmit={(e) => { e.preventDefault(); if (input.trim()) setParams({ q: input.trim() }); }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} dir="auto" placeholder={t("radar.ask_placeholder")}
+        <input value={input} onChange={(e) => setInput(e.target.value)} dir={input ? "auto" : undefined} placeholder={t("radar.ask_placeholder")}
           aria-label={t("ask.title")}
           className="flex-1 min-w-[240px] h-14 rounded-lg border-[1.5px] border-accent bg-surface text-ink px-5 text-body focus:outline-none focus:ring-4 focus:ring-tint-2" />
-        <Button type="submit" disabled={!input.trim() || state.loading}>{t("radar.ask_button")}</Button>
-        {q && <Button variant="secondary" type="button" onClick={() => { setInput(""); setParams({}); }}>{t("ask.new_question")}</Button>}
+        <Button type="submit" className="h-14" disabled={!input.trim() || state.loading}>{t("radar.ask_button")}</Button>
+        {q && <Button variant="secondary" type="button" className="h-14" onClick={() => { setInput(""); setParams({}); }}>{t("ask.new_question")}</Button>}
       </form>
 
       {!q && (
