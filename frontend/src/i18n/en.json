@@ -324,6 +324,7 @@
     "operator": "Your operator",
     "connected": "Connected",
     "offline": "Offline",
+    "reconnecting": "Reconnecting…",
     "hello": "Hello",
     "subtitle": "Your messages",
     "empty_title": "No new messages",
@@ -347,51 +348,80 @@
     }
   },
   "landing": {
-    "open_app": "Open Munsit",
-    "kicker": "Listening to customers, live",
-    "headline": "Hear what customers say. Fix what they need. Tell them you did.",
-    "lead": "Munsit listens to what customers write on X, YouTube and app stores, finds the real problems behind them, and lets department agents propose fixes a manager can approve in minutes.",
-    "cta": "Open the pain radar",
-    "cta_phone": "See the customer's side",
-    "promise": "When a fix is approved, the customers who asked for it are told, in their own words.",
+    "nav_how": "How it works",
+    "nav_teams": "For teams",
+    "nav_why": "Why Munsit",
+    "nav_aria": "Landing page",
+    "open_console": "Open console",
+    "kicker": "AI for telecom customer loyalty",
+    "headline_1": "Hear every customer.",
+    "headline_2": "Fix what makes them leave.",
+    "lead": "Munsit listens to what customers say and do, finds the real problems, and sends each one to the team that can fix it, with ready solutions.",
+    "cta_demo": "See the live demo",
+    "cta_how": "How it works",
+    "shot_radar": "Munsit's pain radar: the live map of customer problems",
+    "shot_phone": "A customer's phone showing the “طلبتوا وسوّينا” message",
+    "spike_chip": "Spike · 28-day validity ▲ 24%",
+    "how_label": "How it works",
+    "how_title": "From a complaint to \"you asked, we did it\"",
     "step": {
       "listen": {
         "title": "Listen",
-        "body": "Posts from X, YouTube, Google Play and the App Store, in Saudi dialect."
+        "body": "Reviews, social posts and usage behavior, in Saudi dialect."
       },
       "understand": {
         "title": "Understand",
-        "body": "Each post is labeled by root cause and switch intent, then grouped into problems with spikes flagged."
+        "body": "Root cause, who may leave, and sudden spikes."
       },
-      "act": {
-        "title": "Act",
-        "body": "Department agents propose fixes, finance checks the cost, a manager approves."
-      },
-      "close": {
-        "title": "Close the loop",
-        "body": "Affected customers get the message and the impact is tracked."
-      },
-      "route": {
-        "title": "Route",
-        "body": "Each problem goes to the department agents that can fix it."
+      "propose": {
+        "title": "Propose",
+        "body": "Department agents suggest fixes; finance checks the cost."
       },
       "decide": {
         "title": "Decide",
-        "body": "Finance checks the cost and a manager approves in one click."
+        "body": "Test with personas, then a human approves."
+      },
+      "close": {
+        "title": "Close the loop",
+        "body": "Customers hear back, and impact is measured."
       }
     },
-    "nav_how": "How it works",
-    "nav_teams": "Teams",
-    "how_title": "How Munsit works",
     "teams_title": "One problem, sent to the right team",
-    "teams_lead": "A coordinator agent reads the problem and calls only the departments it needs.",
     "team": {
-      "network": "Coverage and speed fixes by area.",
-      "product": "Plans, bundles and validity.",
-      "digital": "App and self-service journeys.",
-      "care": "Call centre and follow-up with customers."
+      "network": {
+        "title": "Network",
+        "body": "Outage areas and coverage complaints."
+      },
+      "product": {
+        "title": "Product & pricing",
+        "body": "Plans that don't fit, validity, prices."
+      },
+      "marketing": {
+        "title": "Marketing",
+        "body": "Messages that answer real frustrations."
+      },
+      "care": {
+        "title": "Customer care",
+        "body": "App, service and follow-up with customers."
+      }
     },
-    "footer": "Telethon 2026 · Track 3: Customer loyalty"
+    "why_title": "Why Munsit",
+    "stat": {
+      "coverage": {
+        "value": "41%",
+        "label": "switch because of coverage"
+      },
+      "second_sim": {
+        "value": "37%",
+        "label": "carry a second SIM"
+      },
+      "portability": {
+        "value": "Free",
+        "label": "number portability makes switching easy"
+      }
+    },
+    "footer": "Munsit · منصت — Telethon 2026, Track 3",
+    "team_name": "Team Munsit"
   },
   "agent_code": {
     "coordinator": "CO",

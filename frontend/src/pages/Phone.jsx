@@ -2,7 +2,7 @@
 // language, 360-430px wide. Notifications arrive live over WS /customer/{id}/notifications.
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { subscribe } from "../api.js";
+import { api, subscribe } from "../api.js";
 import { LogoEar, TabIcons } from "../components/icons.jsx";
 import { ThemeToggle } from "../components/ui.jsx";
 import ar from "../i18n/ar.json";
@@ -15,7 +15,8 @@ export default function Phone() {
   const { customerId } = useParams();
   const [notes, setNotes] = useState([]);
   const [renewed, setRenewed] = useState(false);
-  const [connected, setConnected] = useState(false);
+  const [conn, setConn] = useState("offline"); // offline (before the first connect) | connected | reconnecting
+  const connected = conn === "connected";
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id); }, []);
@@ -23,9 +24,27 @@ export default function Phone() {
     document.documentElement.lang = "ar";
     document.documentElement.dir = "rtl";
     let alive = true; // ignore the close of a socket this effect already replaced
+    // Id of the newest stored notification already seen (or older than this page): after a reconnect, only a
+    // newer one is shown, i.e. one pushed while the socket was down.
+    let seenId;
+    const markSeen = () => api.latestNotification(customerId).then((n) => { seenId = n?.id ?? null; }).catch(() => {});
     const close = subscribe(`/customer/${customerId}/notifications`,
-      (n) => alive && setNotes((prev) => [{ ...n, at: new Date() }, ...prev]),
-      { onOpen: () => alive && setConnected(true), onClose: () => alive && setConnected(false) });
+      (n) => { if (!alive) return; setNotes((prev) => [{ ...n, at: new Date() }, ...prev]); markSeen(); },
+      {
+        reconnect: true,
+        onOpen: (again) => {
+          if (!alive) return;
+          setConn("connected");
+          if (!again) { markSeen(); return; }
+          api.latestNotification(customerId).then((n) => {
+            if (!alive || !n?.id || seenId === undefined || n.id === seenId) return;
+            seenId = n.id;
+            setNotes((prev) => [{ ...n, at: n.sent_at ? new Date(n.sent_at) : new Date() }, ...prev]);
+          }).catch(() => {});
+        },
+        onReconnecting: () => alive && setConn("reconnecting"),
+        onClose: () => alive && setConn("offline"),
+      });
     return () => { alive = false; close(); };
   }, [customerId]);
 
@@ -39,7 +58,7 @@ export default function Phone() {
           <span className="num">{clock(now)}</span>
           <span className="flex items-center gap-1.5 text-ink-3">
             <span className={`size-2 rounded-full ${connected ? "bg-voice live-dot" : "bg-line-strong"}`} />
-            {connected ? t("phone.connected") : t("phone.offline")}
+            {connected ? t("phone.connected") : conn === "reconnecting" ? t("phone.reconnecting") : t("phone.offline")}
           </span>
         </div>
 

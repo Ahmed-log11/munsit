@@ -58,3 +58,10 @@ async def feed(ws: WebSocket):
 @router.websocket("/customer/{customer_id}/notifications")
 async def phone(ws: WebSocket, customer_id: str):
     await _hold(ws, PHONES[customer_id])
+
+
+@router.get("/customer/{customer_id}/notifications/latest")
+def latest_notification(customer_id: str):
+    """Newest stored notification for the customer, or null. The phone view reads it after a reconnect."""
+    from backend import repo
+    return repo.latest_notification(customer_id)

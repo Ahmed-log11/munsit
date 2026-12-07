@@ -21,6 +21,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 
 import httpx
 from playwright.sync_api import sync_playwright
@@ -31,7 +32,8 @@ I18N = {lang: json.loads((ROOT / "frontend" / "src" / "i18n" / f"{lang}.json").r
 PROBLEM = "p_validity_28"
 CUSTOMER = "c_0001"
 SCREENS = [
-    ("radar", "/"),
+    ("landing", "/"),
+    ("radar", "/radar"),
     ("problem", f"/problems/{PROBLEM}"),
     ("posts", f"/problems/{PROBLEM}/posts"),
     ("agents", f"/agents/{PROBLEM}"),
@@ -40,7 +42,6 @@ SCREENS = [
     ("phone", f"/phone/{CUSTOMER}"),
     ("impact", f"/impact/{PROBLEM}"),
     ("ask", "/ask"),
-    ("welcome", "/welcome"),
 ]
 SIZES = {"desktop": {"width": 1440, "height": 900}, "phone": {"width": 390, "height": 844}}
 STORY_NUMBERS = ["154", "1,374", "1,182", "-3.8%"]
@@ -175,6 +176,12 @@ def run_screens(browser, args, results, suffix=""):
                 print(f"  {'PASS' if row['ok'] else 'FAIL'}  {name + suffix:<16} {lang} {size:<7} dir={chk['dir']:<8} "
                       f"overflow={chk['overflow_px']:>4}px console={len(row['console'])} failed={len(failed)} "
                       f"http={len(row['http_errors'])} bad={chk['bad_words']} keys={chk['raw_keys']}")
+            if not suffix:  # the old /welcome link must land on the landing page at /
+                page.goto(args.frontend_url + "/welcome", wait_until="domcontentloaded")
+                settle(page)
+                ok = urlparse(page.url).path == "/" and page.locator("#how").count() == 1
+                rows.append({"screen": "welcome-redirect", "lang": lang, "size": size, "ok": ok, "url": page.url})
+                print(f"  {'PASS' if ok else 'FAIL'}  welcome-redirect {lang} {size:<7} -> {page.url}")
             ctx.close()
     results["screens" + suffix] = rows
     return all(r["ok"] for r in rows)
@@ -203,7 +210,7 @@ def run_story(browser, args, results):
     rec = Recorder(page, args.api_url)
 
     # 1. Radar: p_validity_28 is a spike
-    page.goto(F + "/", wait_until="domcontentloaded")
+    page.goto(F + "/radar", wait_until="domcontentloaded")
     settle(page)
     spike_title = tr(lang, "radar.spike_title", name=name)
     banner = page.locator("div", has_text=spike_title).filter(has=page.locator(f'a[href="/problems/{PROBLEM}"]')).last
@@ -321,7 +328,7 @@ def run_ask(browser, args, results):
         ctx = new_context(browser, lang, "desktop")
         page = ctx.new_page()
         rec = Recorder(page, args.api_url)
-        page.goto(args.frontend_url + "/", wait_until="domcontentloaded")
+        page.goto(args.frontend_url + "/radar", wait_until="domcontentloaded")
         settle(page)
         title = tr(lang, "radar.briefing_title", n=3)
         items = page.locator("section", has_text=title).locator("a")
@@ -330,7 +337,7 @@ def run_ask(browser, args, results):
         rows.append({"what": "briefing", "lang": lang, "ok": ok, "detail": items.all_inner_texts()})
         for i, q in enumerate(ASK_SUGGESTIONS + [NEW_QUESTION]):
             rec.reset()
-            page.goto(args.frontend_url + "/", wait_until="domcontentloaded")
+            page.goto(args.frontend_url + "/radar", wait_until="domcontentloaded")
             settle(page)
             t0 = time.monotonic()
             if q in ASK_SUGGESTIONS:  # the chip on the radar, as on stage
@@ -382,7 +389,7 @@ def run_offline(browser, args, results):
                 tr("ar", "phone.offline") in body
             spinner = page.locator("[role=status] .animate-spin").count() > 0
             problems_listed = name == "radar" and body.count("%") >= 5
-            ok = len(body.strip()) > 20 and not spinner and (message or name == "welcome")
+            ok = len(body.strip()) > 20 and not spinner and (message or name == "landing")
             if name == "radar":
                 ok = ok and offline_chip and problems_listed
             rows.append({"screen": name, "lang": lang, "ok": ok, "offline_chip": offline_chip, "message": message,

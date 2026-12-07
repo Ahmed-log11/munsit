@@ -60,7 +60,7 @@ export default function Problem() {
 
   return (
     <>
-      <PageHeader title={pick(p, "name")} back={{ to: "/", label: t("nav.radar") }}
+      <PageHeader title={pick(p, "name")} back={{ to: "/radar", label: t("nav.radar") }}
         actions={<Button to={`/agents/${id}?start=1`}>{t("problem.send_agents")} <Arrow /></Button>}>
         <div className="mt-3 flex flex-wrap gap-2">
           <Chip tone="neutral">{t("problem.posts_n", { n: num(p.post_count) })}</Chip>

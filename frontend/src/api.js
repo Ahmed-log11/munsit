@@ -69,16 +69,27 @@ export const api = {
   ask: (question) => request("/ask", { method: "POST", body: { question } }),
   briefing: () => request("/briefing"),
   impact: (id) => request(`/impact/${id}`),
+  latestNotification: (customerId) => request(`/customer/${customerId}/notifications/latest`),
 };
 
 // Open a WebSocket and call onMessage(json) per message. Returns a close function.
-export function subscribe(path, onMessage, { onOpen, onClose } = {}) {
-  const ws = new WebSocket(WS + path);
-  if (onOpen) ws.onopen = onOpen;
-  ws.onmessage = (e) => {
-    const data = JSON.parse(e.data);
-    if (data.type !== "ping") onMessage(data);
+// reconnect: true reopens it after an unexpected close (1 s, 2 s, 4 s … max 10 s): onReconnecting() on each
+// drop, onOpen(true) once it is back. Off by default: the trace socket replays its run from the start.
+export function subscribe(path, onMessage, { onOpen, onClose, reconnect = false, onReconnecting } = {}) {
+  let ws, timer, stopped = false, opened = false, attempt = 0;
+  const connect = () => {
+    ws = new WebSocket(WS + path);
+    ws.onopen = () => { const again = opened; opened = true; attempt = 0; onOpen?.(again); };
+    ws.onmessage = (e) => {
+      const data = JSON.parse(e.data);
+      if (data.type !== "ping") onMessage(data);
+    };
+    ws.onclose = (e) => {
+      if (!reconnect || stopped) { onClose?.(e); return; }
+      onReconnecting?.();
+      timer = setTimeout(connect, Math.min(1000 * 2 ** attempt++, 10000));
+    };
   };
-  if (onClose) ws.onclose = onClose;
-  return () => ws.close();
+  connect();
+  return () => { stopped = true; clearTimeout(timer); ws.close(); };
 }

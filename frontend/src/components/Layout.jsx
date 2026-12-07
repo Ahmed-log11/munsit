@@ -8,7 +8,7 @@ import { num } from "../lib/format.js";
 import { LogoEar, Wordmark } from "./icons.jsx";
 import { Dot, LanguageToggle, ThemeToggle } from "./ui.jsx";
 
-export function Brand({ to = "/" }) {
+export function Brand({ to = "/radar" }) {
   return (
     <Link to={to} className="flex items-center gap-3 px-2 text-brand" aria-label="منصت">
       <LogoEar size={36} />
@@ -55,7 +55,7 @@ function SidebarContent() {
         </div>
       )}
       <nav className="flex flex-col gap-1" aria-label={t("nav.aria")}>
-        <NavItem to="/" end label={t("nav.radar")} match={(p) => p === "/" || p.startsWith("/ask")} />
+        <NavItem to="/radar" end label={t("nav.radar")} match={(p) => p === "/radar" || p.startsWith("/ask")} />
         {fid && <NavItem to={`/problems/${fid}`} label={t("nav.problems")} count={stats?.open_problems ?? problems?.length}
           match={(p) => p.startsWith("/problems")} />}
         {fid && <NavItem to={`/agents/${fid}`} label={t("nav.agents")} match={(p) => p.startsWith("/agents")} />}

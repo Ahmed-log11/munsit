@@ -1,0 +1,186 @@
+{
+ "frontend_url": "http://localhost:5173",
+ "api_url": "http://localhost:8000",
+ "offline": [
+  {
+   "screen": "radar",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-radar-ar.png"
+  },
+  {
+   "screen": "problem",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-problem-ar.png"
+  },
+  {
+   "screen": "posts",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-posts-ar.png"
+  },
+  {
+   "screen": "agents",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-agents-ar.png"
+  },
+  {
+   "screen": "persona",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-persona-ar.png"
+  },
+  {
+   "screen": "decisions",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-decisions-ar.png"
+  },
+  {
+   "screen": "phone",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": false,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-phone-ar.png"
+  },
+  {
+   "screen": "impact",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-impact-ar.png"
+  },
+  {
+   "screen": "ask",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-ask-ar.png"
+  },
+  {
+   "screen": "welcome",
+   "lang": "ar",
+   "ok": true,
+   "offline_chip": false,
+   "message": false,
+   "spinner_stuck": false,
+   "shot": "offline-welcome-ar.png"
+  },
+  {
+   "screen": "radar",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-radar-en.png"
+  },
+  {
+   "screen": "problem",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-problem-en.png"
+  },
+  {
+   "screen": "posts",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-posts-en.png"
+  },
+  {
+   "screen": "agents",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-agents-en.png"
+  },
+  {
+   "screen": "persona",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-persona-en.png"
+  },
+  {
+   "screen": "decisions",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-decisions-en.png"
+  },
+  {
+   "screen": "phone",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": false,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-phone-en.png"
+  },
+  {
+   "screen": "impact",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-impact-en.png"
+  },
+  {
+   "screen": "ask",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": true,
+   "message": true,
+   "spinner_stuck": false,
+   "shot": "offline-ask-en.png"
+  },
+  {
+   "screen": "welcome",
+   "lang": "en",
+   "ok": true,
+   "offline_chip": false,
+   "message": false,
+   "spinner_stuck": false,
+   "shot": "offline-welcome-en.png"
+  }
+ ]
+}

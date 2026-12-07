@@ -1,6 +1,6 @@
-import { Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
-import { Empty } from "./components/ui.jsx";
+import { BackArrow, Empty } from "./components/ui.jsx";
 import { useT } from "./i18n/index.jsx";
 import Agents from "./pages/Agents.jsx";
 import Ask from "./pages/Ask.jsx";
@@ -15,16 +15,21 @@ import RadarPage from "./pages/Radar.jsx";
 
 function NotFound() {
   const { t } = useT();
-  return <Empty title={t("common.not_found")} />;
+  return (
+    <Empty title={t("common.not_found")}>
+      <Link to="/radar" className="inline-flex items-center gap-1 font-semibold text-link hover:underline"><BackArrow /> {t("nav.radar")}</Link>
+    </Empty>
+  );
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/welcome" element={<Landing />} />
+      <Route path="/" element={<Landing />} />
+      <Route path="/welcome" element={<Navigate to="/" replace />} />
       <Route path="/phone/:customerId" element={<Phone />} />
       <Route element={<Layout />}>
-        <Route index element={<RadarPage />} />
+        <Route path="/radar" element={<RadarPage />} />
         <Route path="/problems/:id" element={<Problem />} />
         <Route path="/problems/:id/posts" element={<Posts />} />
         <Route path="/agents/:id" element={<Agents />} />

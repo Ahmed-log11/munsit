@@ -396,6 +396,24 @@ def _notifications(problem_id: str) -> tuple[int, str | None]:
     return n, (last[:10] if last else None)
 
 
+def latest_notification(customer_id: str) -> dict | None:
+    """The newest notification stored for a customer ({id, title_ar, body_ar, offer, sent_at}), or None.
+    The phone view calls it after its WebSocket reconnects, so a push sent while it was offline isn't lost."""
+    def db():
+        rows = _query("SELECT id, payload, sent_at FROM notifications WHERE customer_id = %(c)s "
+                      "ORDER BY sent_at DESC, id DESC LIMIT 1", {"c": customer_id})
+        return ({**(rows[0]["payload"] or {}), "id": str(rows[0]["id"]), "sent_at": rows[0]["sent_at"]}
+                if rows else None)
+
+    def files():
+        rows = [(i, n) for i, n in enumerate(_file_notifications()) if n.get("customer_id") == customer_id]
+        if not rows:
+            return None
+        i, n = rows[-1]
+        return {**(n.get("payload") or {}), "id": f"f_{i}", "sent_at": n.get("sent_at")}
+    return _with_fallback(db, files)
+
+
 def _projection(before: list[dict], start: date) -> list[dict]:
     """Deterministic simulated 'after' curve: from the recent daily average, complaints ease to
     ~45% of it over the first week and stay there. Same input -> same output."""

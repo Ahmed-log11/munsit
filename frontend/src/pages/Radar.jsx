@@ -35,9 +35,9 @@ function AskCard() {
           </button>
         </div>
       </form>
-      <div className="flex flex-wrap gap-2 ps-16">
+      <div className="flex flex-wrap gap-2 sm:ps-16">
         {ASK_SUGGESTIONS.map((s) => (
-          <button key={s} type="button" onClick={() => go(s)} dir="auto"><Chip>{s}</Chip></button>
+          <button key={s} type="button" onClick={() => go(s)} dir="auto"><Chip className="max-sm:whitespace-normal max-sm:text-start">{s}</Chip></button>
         ))}
       </div>
     </section>

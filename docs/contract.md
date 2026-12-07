@@ -12,6 +12,7 @@ Change this file only by agreement. Frontend, backend, NLP and agents all build 
   `actions[]` + `department_ar`, `action_en` (`action` is now Arabic). English fields unchanged.
 - TraceEvent `notified`: + `notified`, `affected_customers`; message is Arabic.
 - `cost_of_option` returns + `cost_per_user_sar`, `baseline_plan_id`. `notifications.payload` may carry `problem_id`.
+- + `GET /customer/{customer_id}/notifications/latest`: newest stored notification for the customer, or `null` (the phone view reads it after a reconnect).
 
 ## Changelog
 - 2026-12-06: added `is_relevant` and `operator` to labeled posts; `x_api` source; functions
@@ -184,6 +185,7 @@ MCP servers: insights (get_problem, get_evidence), network (get_outages), plans 
 | GET | /stats | {"posts","open_problems","switch_pct","decisions_waiting"} |
 | WS | /feed | new post: {"id","text","source","area","root_causes"} |
 | WS | /customer/{customer_id}/notifications | {"title_ar","body_ar","offer"} |
+| GET | /customer/{customer_id}/notifications/latest | newest stored notification `{title_ar, body_ar, offer, id, sent_at}` (+ `problem_id` if present), or `null` |
 | POST | /slack/actions | Slack button payload → calls resume() |
 
 Every dashboard response (`/problems`, `/problems/{id}`, `/problems/{id}/posts`, `/stats`, `/impact/{id}`, 404s too)

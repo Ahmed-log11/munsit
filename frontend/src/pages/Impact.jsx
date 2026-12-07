@@ -82,7 +82,7 @@ export default function Impact() {
             </div>
           )}
           {approved && <Button variant="secondary" to="/phone/c_0001">{t("decision.see_phone")}</Button>}
-          <Link to="/" className="text-small font-semibold text-link hover:underline">{t("impact.back_radar")} <Arrow /></Link>
+          <Link to="/radar" className="text-small font-semibold text-link hover:underline">{t("impact.back_radar")} <Arrow /></Link>
         </section>
       </div>
     </>

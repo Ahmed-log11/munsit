@@ -45,7 +45,7 @@ export default function Ask() {
   const hasChart = state.data?.chart?.data?.length > 0;
   return (
     <>
-      <Link to="/" className="inline-flex items-center gap-2 text-small font-semibold text-link hover:underline mb-2"><BackArrow /> {t("nav.radar")}</Link>
+      <Link to="/radar" className="inline-flex items-center gap-2 text-small font-semibold text-link hover:underline mb-2"><BackArrow /> {t("nav.radar")}</Link>
       <header className="flex flex-col gap-1 mb-6">
         <h1 className="text-h1 font-bold text-ink">{t("ask.title")}</h1>
         {stats?.posts_total != null && <p className="text-body text-ink-3">{t("ask.subtitle_n", { n: num(stats.posts_total) })}</p>}
