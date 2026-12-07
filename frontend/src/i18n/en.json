@@ -421,7 +421,30 @@
       }
     },
     "footer": "Munsit · منصت — Telethon 2026, Track 3",
-    "team_name": "Team Munsit"
+    "team_name": "Team Munsit",
+    "phone": {
+      "greeting": "Good evening",
+      "name": "Sara",
+      "initial": "S",
+      "balance_label": "Your balance",
+      "balance": "45 SAR",
+      "top_up": "Top up",
+      "data_label": "Data left",
+      "data_left": "2.4 of 25 GB",
+      "expires": "Your plan ends in 3 days",
+      "heard": "We heard you, and 1,020 other customers",
+      "title": "You asked, we did it",
+      "body": "We heard 28-day validity doesn't suit you. We now have a full-month plan, just like your current one.",
+      "plan": "Full-month plan",
+      "new": "New",
+      "validity_value": "30 days",
+      "validity": "Validity",
+      "data_value": "30 GB",
+      "data": "Data",
+      "price_value": "79 SAR",
+      "price": "Per month",
+      "renew": "Renew in one tap"
+    }
   },
   "agent_code": {
     "coordinator": "CO",

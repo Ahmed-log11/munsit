@@ -8,7 +8,7 @@ Design: `docs/design/landing-figma.png`. Screenshots: `docs/reviews/screens-H/`.
 |---|---|
 | `frontend/src/pages/Landing.jsx` | Rebuilt from the Figma: top bar, hero (with real screenshots), How it works, Teams, Why Munsit stats band, footer |
 | `frontend/src/assets/landing/radar-en.webp` | **New.** Real Radar screenshot (EN, 1440x900 viewport, light, 1.5x), 81 KB |
-| `frontend/src/assets/landing/phone-ar.webp` | **New.** Real `/phone/c_0001` screenshot (AR, 390x844, 2x) taken after a real approval, with the "طلبتوا وسوّينا" card. 29 KB |
+| `frontend/src/components/PhoneMockup.jsx` | **New (follow-up).** The hero phone is now a coded iPhone-style mockup (titanium rim, Dynamic Island, side buttons) with the Figma phone content: status bar 9:41, "مساء الخير / سارة", balance card ٤٥ ريال with data bar and "باقتك تنتهي بعد ٣ أيام", the "طلبتوا وسوّينا" card with the ٣٠ يوم / ٣٠ جيجا / ٧٩ ريال plan tiles, and the tab bar. It is laid out at 390x844 and scaled to fit, follows light/dark, and is always Arabic (like `/phone`). Strings are in `landing.phone.*` in both i18n files. The earlier `phone-ar.webp` screenshot was removed |
 | `frontend/src/i18n/en.json`, `ar.json` | `landing.*` block replaced with the new strings. Old landing keys removed (nothing else used them). Nothing outside `landing` changed |
 | `frontend/src/App.jsx` | Routes: `/` → Landing, `/radar` → Radar, `/welcome` → redirect to `/`. NotFound gets a link to `/radar` |
 | `frontend/src/components/Layout.jsx` | The "Pain radar" nav item → `/radar`. The sidebar logo still goes to `/` (the landing page) |
@@ -45,8 +45,8 @@ I searched all of `frontend/src` for `to="/"`, `navigate("/")`, `href="/"`, `"/w
 
 ## 4. Remaining differences from the Figma
 
-1. **The screenshots are real, so their content differs from the mock.** Our Radar shows "Listening · 4 sources", 7,370 posts and its own bubble labels. The Figma mock shows 6 sources and 12,720 posts. The phone card is the real one (75 SAR full-month plan) and has no "balance 45 SAR" header card, because our phone page doesn't have one.
-2. **Phone status bar.** The Figma phone shows a generic iOS bar ("9:41"). Ours shows the app's own top row (time, "متصل"), with a drawn notch on top.
+1. **The Radar screenshot is real, so its content differs from the mock.** Our Radar shows "Listening · 4 sources", 7,370 posts and its own bubble labels. The Figma mock shows 6 sources and 12,720 posts.
+2. **The phone mockup copies the Figma, not our live data.** It shows the Figma offer (٧٩ ريال, ٣٠ جيجا). The real notification the demo sends is ٧٥ ريال / ١٥ جيجا. If both appear on stage, align one of them.
 3. **The "▲ 24%" in the spike chip is copied from the Figma, as asked.** The Radar does not compute that number. If a judge asks, it is illustrative.
 4. **The stats (41%, 37%, Free) are hard-coded text from the Figma.** They are market facts for the pitch, not data from our backend.
 5. **Arabic mode keeps the English Radar screenshot** (as specified). The frame mirrors: the phone moves to the left and the spike chip to the right.

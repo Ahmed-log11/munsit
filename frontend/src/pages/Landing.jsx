@@ -1,11 +1,12 @@
 // Landing page at "/" (docs/design/landing-figma.png). The console (Radar) lives at /radar.
-// The hero shows REAL screenshots of the app (assets/landing/, taken with Playwright from the running demo).
+// The hero shows a REAL Radar screenshot (assets/landing/, taken with Playwright from the running demo) and the
+// customer phone as a coded mockup (components/PhoneMockup.jsx) matching the Figma phone.
 // Logical properties only, so Arabic mirrors the whole page.
 import { Brand } from "../components/Layout.jsx";
 import { Arrow, Button, LanguageToggle, ThemeToggle } from "../components/ui.jsx";
 import { useT } from "../i18n/index.jsx";
 import radarShot from "../assets/landing/radar-en.webp";
-import phoneShot from "../assets/landing/phone-ar.webp";
+import PhoneMockup from "../components/PhoneMockup.jsx";
 
 const STEPS = ["listen", "understand", "propose", "decide", "close"];
 const TEAMS = ["network", "product", "marketing", "care"];
@@ -31,7 +32,7 @@ function TopBar() {
   );
 }
 
-// Browser window with the real Radar, the real phone overlapping its end edge, and the spike chip.
+// Browser window with the real Radar, the phone mockup overlapping its end edge, and the spike chip.
 function HeroVisual() {
   const { t } = useT();
   return (
@@ -47,12 +48,7 @@ function HeroVisual() {
           className="block w-full aspect-[517/446] object-cover object-left-top" />
       </figure>
 
-      <div className="absolute end-0 top-[9%] w-[37%] rounded-[16%/7.4%] bg-band-deep p-[2.6%] shadow-[0_30px_60px_-15px_rgba(25,21,43,0.45)] ring-1 ring-black/10">
-        <div className="relative overflow-hidden rounded-[13%/6%] bg-bg">
-          <span aria-hidden className="absolute top-[1.6%] left-1/2 -translate-x-1/2 w-[34%] h-[3.2%] rounded-full bg-band-deep" />
-          <img src={phoneShot} alt={t("landing.shot_phone")} width={780} height={1688} className="block w-full h-auto" />
-        </div>
-      </div>
+      <PhoneMockup label={t("landing.shot_phone")} className="absolute end-0 top-[7%] w-[38%]" />
 
       <p className="absolute bottom-[17%] start-3 lg:-start-6 inline-flex items-center gap-3 rounded-full bg-spike-bg border border-spike-border
         px-4 py-2.5 shadow-[0_12px_30px_-10px_rgba(201,42,62,0.35)] text-small sm:text-body font-semibold text-ink whitespace-nowrap">
