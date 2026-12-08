@@ -1,3 +1,6 @@
+
+<img width="323" height="141" alt="image" src="https://github.com/user-attachments/assets/66f81d86-191b-4246-ba44-f9b01b6cc695" />
+
 # Munsit · منصت
 
 **Hear every customer. Fix what makes them leave.**
@@ -173,6 +176,6 @@ restart. See [`docs/deploy.md`](docs/deploy.md).
 
 ## Team
 
-- **Ahmed Alluqmani**: platform (data collection, backend, database, deploy) and NLP clustering
-- **Hassan Alsuwaiq**: AI (labeling, agents, personas) and frontend
-- **Designer**: Figma screens and brand
+- **Ahmed Alluqmani**: AI Engineer
+- **Hassan Alsuwaiq**: Product developer
+- **Lina Alshahwan**: UI/UX Designer
