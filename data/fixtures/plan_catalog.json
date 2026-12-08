@@ -1,5 +1,0 @@
-[
-  {"id": "prepaid_28_10gb", "name": "Prepaid 10GB", "validity_days": 28, "data_gb": 10, "price_sar": 65, "cost_sar": 41},
-  {"id": "prepaid_28_25gb", "name": "Prepaid 25GB", "validity_days": 28, "data_gb": 25, "price_sar": 99, "cost_sar": 63},
-  {"id": "prepaid_30_15gb", "name": "Full month 15GB (proposed)", "validity_days": 30, "data_gb": 15, "price_sar": 75, "cost_sar": 49}
-]

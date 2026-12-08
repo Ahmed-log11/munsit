@@ -194,8 +194,7 @@ Remove-Item Env:DATABASE_URL; Remove-Item Env:LLM_CACHE_ONLY   # back to the loc
 - `VITE_WS_URL` = `wss://<railway-url>`: **not read by the frontend yet**. Optional one-liner for the
   frontend task: `const WS = import.meta.env.VITE_WS_URL || API.replace(/^http/, "ws");`
 - `VITE_*` values are baked in at build time: **redeploy** after changing them.
-- `api.js` silently falls back to the fixture problem (post_count 2140) when the API is unreachable. If
-  you see 2140 on Vercel, the API URL or CORS is wrong.
+- `api.js` falls back to a copy of the real `problems.json` and shows an "offline" chip when the API is unreachable. If you see "offline" on Vercel, the API URL or CORS is wrong.
 
 ## 5. Post-deploy test
 ```powershell

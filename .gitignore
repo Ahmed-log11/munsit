@@ -23,3 +23,6 @@ nlp/models/
 cache/
 # deploy (docs/deploy.md): the deployed server runs LLM_CACHE_ONLY=true, so the cache ships in git
 !cache/
+
+# test screenshots and reports
+docs/reviews/

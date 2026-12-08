@@ -137,7 +137,7 @@ Decision card:
   "id": "d_1", "problem_id": "p_validity_28", "department": "product",
   "title": "Full-month validity bundle",
   "actions": [{"department": "product", "action": "...", "cost_per_user": 3.5}],
-  "affected_customers": 2620, "est_kept": 0, "margin_impact_pct": -2.0,
+  "affected_customers": 1374, "est_kept": 0, "margin_impact_pct": -3.8,
   "reason": "...", "finance_note": "...", "evidence_post_ids": ["..."],
   "status": "waiting"
 }
